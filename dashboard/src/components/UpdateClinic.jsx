@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdBusiness,
   MdLocationOn,
@@ -74,10 +74,7 @@ const UpdateClinic = () => {
   const fetchClinic = async () => {
     try {
       setFetchLoading(true);
-      const response = await axios.get(
-        `http://localhost:4000/api/v1/clinic/${id}`,
-        { withCredentials: true }
-      );
+      const response = await api.get(`/clinic/${id}`);
       const clinicData = response.data.clinic;
       setClinic(clinicData);
       setFormData({
@@ -173,13 +170,10 @@ const UpdateClinic = () => {
 
     setLoading(true);
     try {
-      const response = await axios.put(
-        `http://localhost:4000/api/v1/clinic/update/${id}`,
+      const response = await api.put(
+        `/clinic/${id}`,
         formData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       
       toast.success(response.data.message);

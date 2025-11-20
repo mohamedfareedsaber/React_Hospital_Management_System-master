@@ -17,7 +17,7 @@ import {
   MdChevronLeft,
   MdChevronRight
 } from "react-icons/md";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { Context } from "../main";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -47,9 +47,9 @@ const Sidebar = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.get("http://localhost:4000/api/v1/user/admin/logout", {
-        withCredentials: true,
-      });
+      let path = "/user/admin/logout";
+      if (user?.role === "Patient") path = "/user/patient/logout";
+      await api.get(path);
       toast.success("Logged out successfully");
       setIsAuthenticated(false);
       navigate("/login");
@@ -61,14 +61,15 @@ const Sidebar = () => {
   // Role-based menu items
   const getMenuItems = () => {
     const commonItems = [
+      { path: "/me", icon: MdPerson, label: "My Area" },
       { path: "/", icon: MdHome, label: "Dashboard" },
       { path: "/appointments", icon: MdCalendarToday, label: "Appointments" },
-      { path: "/doctors", icon: MdMedicalServices, label: "Doctors" },
     ];
 
     if (user?.role === "SuperAdmin") {
       return [
         ...commonItems,
+        { path: "/doctors", icon: MdMedicalServices, label: "Doctors" },
         { path: "/patients", icon: MdPeople, label: "Patients" },
         { path: "/receptionists", icon: MdGroups, label: "Receptionists" },
         { path: "/clinics", icon: MdBusiness, label: "Clinics" },
@@ -76,28 +77,33 @@ const Sidebar = () => {
         { path: "/invoices", icon: MdReceipt, label: "Invoices" },
         { path: "/messages", icon: MdMessage, label: "Messages" },
       ];
-    } else if (user?.role === "Admin") {
+    }
+
+    if (user?.role === "Admin") {
       return [
         ...commonItems,
+        { path: "/doctors", icon: MdMedicalServices, label: "Doctors" },
         { path: "/patients", icon: MdPeople, label: "Patients" },
         { path: "/receptionists", icon: MdGroups, label: "Receptionists" },
         { path: "/invoices", icon: MdReceipt, label: "Invoices" },
         { path: "/messages", icon: MdMessage, label: "Messages" },
       ];
-    } else if (user?.role === "Doctor") {
-      return [
-        ...commonItems,
-        { path: "/patients", icon: MdPeople, label: "Patients" },
-      ];
-    } else if (user?.role === "Receptionist") {
-      return [
-        ...commonItems,
-        { path: "/patients", icon: MdPeople, label: "Patients" },
-        { path: "/invoices", icon: MdReceipt, label: "Invoices" },
-      ];
-    } else {
-      return commonItems;
     }
+
+    if (user?.role === "Doctor") {
+      return [
+        ...commonItems,
+        { path: "/doctor/patients", icon: MdPeople, label: "My Patients" },
+      ];
+    }
+
+    if (user?.role === "Receptionist") {
+      return [
+        ...commonItems,
+      ];
+    }
+
+    return commonItems;
   };
 
   const getAdminMenuItems = () => {

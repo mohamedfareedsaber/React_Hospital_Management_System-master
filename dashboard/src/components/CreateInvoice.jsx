@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdReceipt,
   MdAdd,
@@ -74,10 +74,7 @@ const CreateInvoice = () => {
 
   const fetchAppointments = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:4000/api/v1/appointment/getall",
-        { withCredentials: true }
-      );
+      const response = await api.get("/appointment/getall");
       // Filter appointments that don't have invoices and are completed
       const completedAppointments = response.data.appointments.filter(
         apt => apt.status === "Completed" && !apt.invoiceId
@@ -90,10 +87,7 @@ const CreateInvoice = () => {
 
   const fetchAppointmentDetails = async () => {
     try {
-      const response = await axios.get(
-        `http://localhost:4000/api/v1/appointment/${formData.appointmentId}`,
-        { withCredentials: true }
-      );
+      const response = await api.get(`/appointment/${formData.appointmentId}`);
       setSelectedAppointment(response.data.appointment);
       
       // Set consultation fee as first item
@@ -220,14 +214,9 @@ const CreateInvoice = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:4000/api/v1/invoice/create",
-        formData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      const response = await api.post("/invoice/create", formData, {
+        headers: { "Content-Type": "application/json" },
+      });
       
       toast.success(response.data.message);
       navigate("/invoices");

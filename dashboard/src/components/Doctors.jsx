@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { Navigate } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdMedicalServices,
@@ -29,10 +29,7 @@ const Doctors = () => {
 const fetchDoctors = async () => {
   try {
     setLoading(true);
-    const { data } = await axios.get(
-      "http://localhost:4000/api/v1/user/doctors",
-      { withCredentials: true }
-    );
+    const { data } = await api.get("/user/doctors");
     setDoctors(data.doctors || []);
     setFilteredDoctors(data.doctors || []);
   } catch (error) {

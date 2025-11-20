@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { Navigate } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdReceipt,
@@ -48,10 +48,9 @@ const Invoices = () => {
   const fetchInvoices = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(
-        "http://localhost:4000/api/v1/invoice/getall",
-        { withCredentials: true }
-      );
+      let path = "/invoice/getall";
+      if (user?.role === "Patient") path = "/invoice/patient/invoices";
+      const { data } = await api.get(path);
       setInvoices(data.invoices || []);
       setFilteredInvoices(data.invoices || []);
     } catch (error) {
@@ -148,10 +147,12 @@ const Invoices = () => {
             <option value="overdue">Overdue</option>
           </select>
 
-          <button className="add-invoice-btn">
-            <MdAdd />
-            New Invoice
-          </button>
+          {(["Admin", "SuperAdmin"].includes(user?.role)) && (
+            <button className="add-invoice-btn">
+              <MdAdd />
+              New Invoice
+            </button>
+          )}
         </div>
 
         {/* Invoices Table */}

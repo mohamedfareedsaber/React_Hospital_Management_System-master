@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdAdminPanelSettings,
   MdLock,
@@ -82,18 +82,15 @@ const Login = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:4000/api/v1/user/login",
+      const response = await api.post(
+        "/user/login",
         { 
           email: formData.email, 
           password: formData.password, 
           confirmPassword: formData.confirmPassword, 
           role: formData.role 
         },
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       
       toast.success("Login successful!");

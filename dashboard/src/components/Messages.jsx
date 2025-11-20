@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api } from "../api/client";
 import React, { useContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { Context } from "../main";
@@ -27,10 +27,7 @@ const Messages = () => {
     const fetchMessages = async () => {
       try {
         setLoading(true);
-        const { data } = await axios.get(
-          "http://localhost:4000/api/v1/message/getall",
-          { withCredentials: true }
-        );
+        const { data } = await api.get("/message/getall");
         const messagesData = data.messages || [];
         setMessages(messagesData);
         setFilteredMessages(messagesData);
@@ -66,10 +63,7 @@ const Messages = () => {
     }
 
     try {
-      // Add your delete endpoint here
-      // await axios.delete(`http://localhost:4000/api/v1/message/${messageId}`, {
-      //   withCredentials: true
-      // });
+      await api.delete(`/message/${messageId}`);
       
       setMessages(prev => prev.filter(msg => msg._id !== messageId));
       setFilteredMessages(prev => prev.filter(msg => msg._id !== messageId));

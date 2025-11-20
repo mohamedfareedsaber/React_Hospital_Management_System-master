@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../main";
 import { Navigate, useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdReceipt,
   MdDownload,
@@ -36,10 +36,9 @@ const InvoiceDetails = () => {
   const fetchInvoice = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(
-        `http://localhost:4000/api/v1/invoice/${id}`,
-        { withCredentials: true }
-      );
+      let path = `/invoice/${id}`;
+      if (user?.role === "Patient") path = `/invoice/patient/invoices/${id}`;
+      const response = await api.get(path);
       setInvoice(response.data.invoice);
     } catch (error) {
       console.error("Failed to fetch invoice:", error);
@@ -59,14 +58,9 @@ const InvoiceDetails = () => {
 
     setPaymentLoading(true);
     try {
-      const response = await axios.post(
-        `http://localhost:4000/api/v1/invoice/payment/${id}`,
-        paymentData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      let path = `/invoice/${id}/payment`;
+      if (user?.role === "Patient") path = `/invoice/patient/invoices/${id}/payment`;
+      const response = await api.post(path, paymentData, { headers: { "Content-Type": "application/json" } });
       
       toast.success(response.data.message);
       setShowPaymentModal(false);

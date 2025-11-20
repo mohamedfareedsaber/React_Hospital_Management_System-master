@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdPersonAdd,
   MdBusiness,
@@ -46,10 +46,7 @@ const AddNewAdmin = () => {
     const fetchClinics = async () => {
       if (user?.role === "SuperAdmin") {
         try {
-          const response = await axios.get(
-            "http://localhost:4000/api/v1/clinic/getall",
-            { withCredentials: true }
-          );
+          const response = await api.get("/clinic/getall");
           setClinics(response.data.clinics || []);
         } catch (error) {
           console.error("Error fetching clinics:", error);
@@ -65,10 +62,7 @@ const AddNewAdmin = () => {
   useEffect(() => {
     const fetchBranches = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:4000/api/v1/branch/getall",
-          { withCredentials: true }
-        );
+        const response = await api.get("/branch/getall");
         
         let filteredBranches = response.data.branches || [];
         
@@ -201,14 +195,14 @@ const AddNewAdmin = () => {
   const getEndpoint = (role) => {
     switch (role) {
       case "BranchManager":
-        return "http://localhost:4000/api/v1/user/branch-manager/addnew";
+        return "/user/branch-manager/addnew";
       case "Doctor":
-        return "http://localhost:4000/api/v1/user/doctor/addnew";
+        return "/user/doctor/addnew";
       case "Receptionist":
-        return "http://localhost:4000/api/v1/user/receptionist/addnew";
+        return "/user/receptionist/addnew";
       case "Admin":
       default:
-        return "http://localhost:4000/api/v1/user/admin/addnew";
+        return "/user/admin/addnew";
     }
   };
 
@@ -237,13 +231,10 @@ const AddNewAdmin = () => {
 
       const endpoint = getEndpoint(submitData.role);
 
-      const response = await axios.post(
+      const response = await api.post(
         endpoint,
         submitData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       
       toast.success(response.data.message);

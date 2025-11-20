@@ -2,7 +2,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { useNavigate, useLocation } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdArrowBack, 
@@ -129,9 +129,9 @@ const AddAppointment = () => {
     try {
       setLoading(true);
       const [doctorsRes, branchesRes, patientsRes] = await Promise.all([
-        axios.get("http://localhost:4000/api/v1/user/doctors", { withCredentials: true }),
-        axios.get("http://localhost:4000/api/v1/branch/all", { withCredentials: true }),
-        axios.get("http://localhost:4000/api/v1/user/patients", { withCredentials: true })
+        api.get("/user/doctors"),
+        api.get("/branch/all"),
+        api.get("/user/patients")
       ]);
       
       setDoctors(doctorsRes.data.doctors || []);
@@ -147,10 +147,7 @@ const AddAppointment = () => {
 
   const fetchPatientData = async (patientId) => {
     try {
-      const { data } = await axios.get(
-        `http://localhost:4000/api/v1/user/patient/${patientId}`,
-        { withCredentials: true }
-      );
+      const { data } = await api.get(`/user/patient/${patientId}`);
       
       if (data.success && data.user) {
         const patient = data.user;
@@ -183,13 +180,12 @@ const AddAppointment = () => {
   const fetchAvailableSlots = async () => {
     try {
       setLoadingSlots(true);
-      const { data } = await axios.get("http://localhost:4000/api/v1/appointment/available-slots", {
+      const { data } = await api.get("/appointment/staff/slots/available", {
         params: {
           doctorId: formData.doctorId,
           date: formData.appointmentDetails.date,
           duration: formData.appointmentDetails.duration
-        },
-        withCredentials: true
+        }
       });
       setAvailableSlots(data.availableSlots || []);
     } catch (error) {
@@ -258,11 +254,7 @@ const AddAppointment = () => {
     setLoading(true);
 
     try {
-      const { data } = await axios.post(
-        "http://localhost:4000/api/v1/appointment/post",
-        formData,
-        { withCredentials: true }
-      );
+      const { data } = await api.post("/appointment/post", formData);
       
       toast.success(data.message);
       navigate("/appointments");

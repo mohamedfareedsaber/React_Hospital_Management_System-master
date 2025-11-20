@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdBusiness,
@@ -31,10 +31,7 @@ const Clinics = () => {
 
   const fetchUser = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:4000/api/v1/user/admin/me",
-        { withCredentials: true }
-      );
+      const response = await api.get("/user/admin/me");
       setUser(response.data.user);
     } catch (error) {
       console.error("Failed to fetch user:", error);
@@ -44,10 +41,7 @@ const Clinics = () => {
   const fetchClinics = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(
-        "http://localhost:4000/api/v1/clinic/getall",
-        { withCredentials: true }
-      );
+      const { data } = await api.get("/clinic/getall");
       setClinics(data.clinics || []);
     } catch (error) {
       console.error("Failed to fetch clinics:", error);
@@ -72,10 +66,7 @@ const Clinics = () => {
     }
 
     try {
-      await axios.delete(
-        `http://localhost:4000/api/v1/clinic/${clinicId}`,
-        { withCredentials: true }
-      );
+      await api.delete(`/clinic/${clinicId}`);
       
       setClinics(prev => prev.filter(clinic => clinic._id !== clinicId));
       toast.success("Clinic deleted successfully");

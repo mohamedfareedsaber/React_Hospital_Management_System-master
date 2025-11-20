@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdAccountBalance,
@@ -31,10 +31,7 @@ const Branches = () => {
   const fetchBranches = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(
-        "http://localhost:4000/api/v1/branch/getall",
-        { withCredentials: true }
-      );
+      const { data } = await api.get("/branch/getall");
       setBranches(data.branches || []);
     } catch (error) {
       console.error("Failed to fetch branches:", error);
@@ -52,10 +49,7 @@ const Branches = () => {
 
     try {
       setDeletingId(branchId);
-      await axios.delete(
-        `http://localhost:4000/api/v1/branch/${branchId}`,
-        { withCredentials: true }
-      );
+      await api.delete(`/branch/${branchId}/delete`);
       
       setBranches(prev => prev.filter(branch => branch._id !== branchId));
       toast.success("Branch deleted successfully");
@@ -100,8 +94,8 @@ const Branches = () => {
     return <Navigate to={"/login"} />;
   }
 
-  // Only SuperAdmin can manage branches
-  if (user?.role !== "SuperAdmin") {
+  // Only Admin or SuperAdmin can manage branches
+  if (!["SuperAdmin", "Admin"].includes(user?.role)) {
     return <Navigate to="/" replace />;
   }
 

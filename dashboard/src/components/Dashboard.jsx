@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { Navigate } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   GoCheckCircleFill, 
@@ -41,11 +41,11 @@ const Dashboard = () => {
       if (user?.role === "SuperAdmin") {
         // Use Promise.allSettled to handle individual API failures gracefully
         const [appointmentsRes, doctorsRes, patientsRes, clinicsRes, branchesRes] = await Promise.allSettled([
-          axios.get("http://localhost:4000/api/v1/appointment/getall", { withCredentials: true }),
-          axios.get("http://localhost:4000/api/v1/user/doctors", { withCredentials: true }),
-          axios.get("http://localhost:4000/api/v1/user/patients", { withCredentials: true }),
-          axios.get("http://localhost:4000/api/v1/clinic/getall", { withCredentials: true }),
-          axios.get("http://localhost:4000/api/v1/branch/getall", { withCredentials: true })
+          api.get("/appointment/getall"),
+          api.get("/user/doctors"),
+          api.get("/user/patients"),
+          api.get("/clinic/getall"),
+          api.get("/branch/getall")
         ]);
 
         // Extract data with fallbacks for failed requests
@@ -81,9 +81,9 @@ const Dashboard = () => {
       } else {
         // Regular admin/doctor/receptionist dashboard - handle failures gracefully
         const [appointmentsRes, doctorsRes, patientsRes] = await Promise.allSettled([
-          axios.get("http://localhost:4000/api/v1/appointment/getall", { withCredentials: true }),
-          axios.get("http://localhost:4000/api/v1/user/doctors", { withCredentials: true }),
-          axios.get("http://localhost:4000/api/v1/user/patients", { withCredentials: true })
+          api.get("/appointment/getall"),
+          api.get("/user/doctors"),
+          api.get("/user/patients")
         ]);
 
         // Extract data with fallbacks
@@ -138,11 +138,7 @@ const Dashboard = () => {
 
   const handleUpdateStatus = async (appointmentId, status) => {
     try {
-      const { data } = await axios.put(
-        `http://localhost:4000/api/v1/appointment/update/${appointmentId}`,
-        { status },
-        { withCredentials: true }
-      );
+      const { data } = await api.put(`/appointment/update/${appointmentId}`, { status });
       
       setAppointments(prevAppointments =>
         prevAppointments.map(appointment =>

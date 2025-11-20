@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdCalendarToday,
   MdPerson,
@@ -43,10 +43,12 @@ const UpdateAppointment = () => {
   const fetchAppointment = async () => {
     try {
       setFetchLoading(true);
-      const response = await axios.get(
-        `http://localhost:4000/api/v1/appointment/${id}`,
-        { withCredentials: true }
-      );
+      let path = `/appointment/${id}`;
+      if (user?.role === "Doctor") path = `/appointment/doctor/appointments/${id}`;
+      else if (user?.role === "Receptionist") path = `/appointment/receptionist/appointments/${id}`;
+      else if (user?.role === "BranchManager") path = `/appointment/branch/appointments/${id}`;
+      else if (user?.role === "Patient") path = `/appointment/patient/appointments/${id}`;
+      const response = await api.get(path);
       setAppointment(response.data.appointment);
       setFormData({
         status: response.data.appointment.status,
@@ -132,7 +134,7 @@ const UpdateAppointment = () => {
       const updateData = { ...formData };
       
       // Prepare data for API
-      if (formData.status === "Completed" && formData.medicalNotes) {
+      if (formData.medicalNotes) {
         updateData.medicalNotes = formData.medicalNotes;
       }
       
@@ -143,14 +145,11 @@ const UpdateAppointment = () => {
         };
       }
 
-      const response = await axios.put(
-        `http://localhost:4000/api/v1/appointment/update/${id}`,
-        updateData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      let path = `/appointment/update/${id}`;
+      if (user?.role === "Doctor") path = `/appointment/doctor/appointments/${id}`;
+      else if (user?.role === "Receptionist") path = `/appointment/receptionist/update/${id}`;
+      else if (user?.role === "BranchManager") path = `/appointment/branch/update/${id}`;
+      const response = await api.put(path, updateData, { headers: { "Content-Type": "application/json" } });
       
       toast.success(response.data.message);
       navigate("/appointments");
@@ -347,7 +346,7 @@ const UpdateAppointment = () => {
             </div>
 
             {/* Medical Notes - Only for doctors when completing appointment */}
-            {(user?.role === "Doctor" && formData.status === "Completed") && (
+            {(user?.role === "Doctor") && (
               <div className="form-section">
                 <div className="section-header">
                   <h3>Medical Notes</h3>

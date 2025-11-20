@@ -2,7 +2,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { useNavigate, Navigate } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdCalendarToday,
@@ -60,22 +60,36 @@ const Appointments = () => {
   const fetchAppointments = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(
-        "http://localhost:4000/api/v1/appointment/getall",
-        { 
-          params: {
-            page: currentPage,
-            limit: itemsPerPage,
-            status: statusFilter,
-            branchId: branchFilter,
-            doctorId: doctorFilter,
-            department: departmentFilter,
-            date: dateFilter,
-            search: searchTerm
-          },
-          withCredentials: true 
+      let path = "/appointment/getall";
+      switch (user?.role) {
+        case "Doctor":
+          path = "/appointment/doctor/appointments";
+          break;
+        case "Receptionist":
+          path = "/appointment/receptionist/appointments";
+          break;
+        case "BranchManager":
+          path = "/appointment/branch/appointments";
+          break;
+        case "Patient":
+          path = "/appointment/patient/appointments";
+          break;
+        default:
+          path = "/appointment/getall";
+      }
+
+      const { data } = await api.get(path, {
+        params: {
+          page: currentPage,
+          limit: itemsPerPage,
+          status: statusFilter,
+          branchId: branchFilter,
+          doctorId: doctorFilter,
+          department: departmentFilter,
+          date: dateFilter,
+          search: searchTerm
         }
-      );
+      });
       setAppointments(data.appointments || []);
       setFilteredAppointments(data.appointments || []);
       setStats(data.stats || {});
@@ -92,8 +106,8 @@ const Appointments = () => {
   const fetchBranchesAndDoctors = async () => {
     try {
       const [branchesRes, doctorsRes] = await Promise.all([
-        axios.get("http://localhost:4000/api/v1/branch/all", { withCredentials: true }),
-        axios.get("http://localhost:4000/api/v1/user/doctors", { withCredentials: true })
+        api.get("/branch/all"),
+        api.get("/user/doctors")
       ]);
       setBranches(branchesRes.data.branches || []);
       setDoctors(doctorsRes.data.doctors || []);
@@ -121,14 +135,11 @@ const Appointments = () => {
 
   const handleStatusUpdate = async (appointmentId, newStatus, notes = "") => {
     try {
-      const { data } = await axios.put(
-        `http://localhost:4000/api/v1/appointment/update/${appointmentId}`,
-        { 
-          status: newStatus,
-          notes: notes 
-        },
-        { withCredentials: true }
-      );
+      let path = `/appointment/update/${appointmentId}`;
+      if (user?.role === "Doctor") path = `/appointment/doctor/appointments/${appointmentId}`;
+      else if (user?.role === "Receptionist") path = `/appointment/receptionist/update/${appointmentId}`;
+      else if (user?.role === "BranchManager") path = `/appointment/branch/update/${appointmentId}`;
+      const { data } = await api.put(path, { status: newStatus, notes });
       
       setAppointments(prev => prev.map(apt => 
         apt._id === appointmentId ? { ...apt, status: newStatus } : apt
@@ -159,10 +170,11 @@ const Appointments = () => {
     }
 
     try {
-      await axios.delete(
-        `http://localhost:4000/api/v1/appointment/delete/${appointmentId}`,
-        { withCredentials: true }
-      );
+      if (!["Admin", "SuperAdmin"].includes(user?.role)) {
+        toast.error("Not authorized to delete appointments");
+        return;
+      }
+      await api.delete(`/appointment/delete/${appointmentId}`);
       
       setAppointments(prev => prev.filter(apt => apt._id !== appointmentId));
       setFilteredAppointments(prev => prev.filter(apt => apt._id !== appointmentId));
@@ -181,14 +193,11 @@ const Appointments = () => {
     }
 
     try {
-      await axios.put(
-        `http://localhost:4000/api/v1/appointment/bulk/update`,
-        {
-          appointmentIds: selectedAppointments,
-          updateData: { status: newStatus }
-        },
-        { withCredentials: true }
-      );
+      if (!["Admin", "SuperAdmin"].includes(user?.role)) {
+        toast.error("Not authorized to bulk update");
+        return;
+      }
+      await api.put(`/appointment/bulk/update`, { appointmentIds: selectedAppointments, updateData: { status: newStatus } });
       
       setAppointments(prev => prev.map(apt => 
         selectedAppointments.includes(apt._id) ? { ...apt, status: newStatus } : apt
@@ -214,11 +223,7 @@ const Appointments = () => {
 
     try {
       await Promise.all(
-        selectedAppointments.map(appointmentId =>
-          axios.delete(`http://localhost:4000/api/v1/appointment/delete/${appointmentId}`, {
-            withCredentials: true
-          })
-        )
+        selectedAppointments.map(appointmentId => api.delete(`/appointment/delete/${appointmentId}`))
       );
       
       setAppointments(prev => prev.filter(apt => !selectedAppointments.includes(apt._id)));
@@ -567,10 +572,12 @@ const Appointments = () => {
               Export
             </button>
 
+            {(["Admin", "Receptionist", "BranchManager", "Patient"].includes(user?.role)) && (
             <button onClick={handleAddAppointment} className="add-appointment-btn">
               <MdAdd />
               New Appointment
             </button>
+            )}
           </div>
         </div>
 

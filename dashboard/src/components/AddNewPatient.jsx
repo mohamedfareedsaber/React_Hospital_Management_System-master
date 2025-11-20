@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdPersonAdd,
   MdEmail,
@@ -97,13 +97,10 @@ const AddNewPatient = () => {
         submitData.clinicId = user.clinicId;
       }
 
-      const response = await axios.post(
-        "http://localhost:4000/api/v1/user/patient/register",
+      const response = await api.post(
+        "/user/patient/register",
         submitData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       
       toast.success(response.data.message);

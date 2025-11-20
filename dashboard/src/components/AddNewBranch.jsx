@@ -3,7 +3,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdAccountBalance,
   MdLocationOn,
@@ -74,10 +74,7 @@ const AddNewBranch = () => {
 
   const fetchClinics = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:4000/api/v1/clinic/getall",
-        { withCredentials: true }
-      );
+      const response = await api.get("/clinic/getall");
       setClinics(response.data.clinics || []);
     } catch (error) {
       console.error("Failed to fetch clinics:", error);
@@ -87,10 +84,7 @@ const AddNewBranch = () => {
 
   const fetchManagers = async () => {
     try {
-      const response = await axios.get(
-        `http://localhost:4000/api/v1/user/branch-managers/clinic/${formData.clinicId}`,
-        { withCredentials: true }
-      );
+      const response = await api.get(`/user/branch-managers/clinic/${formData.clinicId}`);
       setManagers(response.data.branchManagers || []);
     } catch (error) {
       console.error("Failed to fetch managers:", error);
@@ -231,13 +225,10 @@ const AddNewBranch = () => {
         departments: formData.departments
       };
 
-      const response = await axios.post(
-        "http://localhost:4000/api/v1/branch/create",
+      const response = await api.post(
+        "/branch/create",
         branchData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       
       toast.success(response.data.message);
@@ -260,7 +251,7 @@ const AddNewBranch = () => {
     return <Navigate to="/login" replace />;
   }
 
-  if (user?.role !== "SuperAdmin") {
+  if (!["SuperAdmin", "Admin"].includes(user?.role)) {
     return <Navigate to="/" replace />;
   }
 

@@ -2,7 +2,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Context } from "../main";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdArrowBack,
@@ -30,10 +30,7 @@ const AppointmentDetails = () => {
   const fetchAppointmentDetails = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(
-        `http://localhost:4000/api/v1/appointment/${id}`,
-        { withCredentials: true }
-      );
+      const { data } = await api.get(`/appointment/${id}`);
       setAppointment(data.appointment);
     } catch (error) {
       console.error("Failed to fetch appointment details:", error);

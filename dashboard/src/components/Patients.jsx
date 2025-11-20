@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate, Link } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { 
   MdPerson,
@@ -67,10 +67,7 @@ const Patients = () => {
       console.log("Current user role:", user?.role);
       console.log("Current user clinic:", user?.clinicId);
       
-      const { data } = await axios.get(
-        "http://localhost:4000/api/v1/user/patients",
-        { withCredentials: true }
-      );
+      const { data } = await api.get("/user/patients");
       setPatients(data.patients || []);
       setFilteredPatients(data.patients || []);
     } catch (error) {
@@ -124,10 +121,7 @@ const Patients = () => {
     }
 
     try {
-      await axios.delete(
-        `http://localhost:4000/api/v1/user/patient/${patientId}`,
-        { withCredentials: true }
-      );
+      await api.delete(`/user/patient/${patientId}`);
       
       setPatients(prev => prev.filter(patient => patient._id !== patientId));
       setFilteredPatients(prev => prev.filter(patient => patient._id !== patientId));
@@ -146,11 +140,7 @@ const Patients = () => {
 
     try {
       await Promise.all(
-        selectedPatients.map(patientId =>
-          axios.delete(`http://localhost:4000/api/v1/user/patient/${patientId}`, {
-            withCredentials: true
-          })
-        )
+        selectedPatients.map(patientId => api.delete(`/user/patient/${patientId}`))
       );
       
       setPatients(prev => prev.filter(patient => !selectedPatients.includes(patient._id)));

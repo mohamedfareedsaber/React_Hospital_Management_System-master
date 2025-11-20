@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { api } from "../api/client";
 import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
 import "../styles/Receptionists.css";
@@ -13,8 +13,8 @@ const Receptionists = () => {
 
   const fetchReceptionists = async () => {
     try {
-      const response = await axios.get("http://localhost:4000/api/v1/receptionists");
-      setReceptionists(response.data.receptionists);
+      const { data } = await api.get("/user/receptionists");
+      setReceptionists(data.receptionists || []);
     } catch (error) {
       toast.error("Error fetching receptionists");
     }

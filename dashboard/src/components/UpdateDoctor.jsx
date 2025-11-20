@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdMedicalServices,
   MdPerson,
@@ -65,10 +65,7 @@ const UpdateDoctor = () => {
   const fetchDoctor = async () => {
     try {
       setFetchLoading(true);
-      const response = await axios.get(
-        `http://localhost:4000/api/v1/user/doctor/${id}`,
-        { withCredentials: true }
-      );
+      const response = await api.get(`/user/doctor/${id}`);
       const doctorData = response.data.doctor;
       setDoctor(doctorData);
       setFormData({
@@ -156,13 +153,10 @@ const UpdateDoctor = () => {
 
     setLoading(true);
     try {
-      const response = await axios.put(
-        `http://localhost:4000/api/v1/user/doctor/update/${id}`,
+      const response = await api.put(
+        `/user/doctor/update/${id}`,
         formData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       
       toast.success(response.data.message);

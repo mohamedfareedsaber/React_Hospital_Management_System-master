@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
+import { api } from "../api/client";
 import { 
   MdBusiness,
   MdLocationOn,
@@ -171,13 +171,10 @@ const AddNewClinic = () => {
         }
       };
 
-      const response = await axios.post(
-        "http://localhost:4000/api/v1/clinic/create",
+      const response = await api.post(
+        "/clinic/create",
         clinicData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
+        { headers: { "Content-Type": "application/json" } }
       );
       
       toast.success(response.data.message);
