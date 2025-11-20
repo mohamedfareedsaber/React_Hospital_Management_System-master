@@ -13,7 +13,9 @@ import {
   MdBusiness,
   MdCalendarToday,
   MdReceipt,
-  MdPerson
+  MdPerson,
+  MdChevronLeft,
+  MdChevronRight
 } from "react-icons/md";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -70,6 +72,7 @@ const Sidebar = () => {
         { path: "/patients", icon: MdPeople, label: "Patients" },
         { path: "/receptionists", icon: MdGroups, label: "Receptionists" },
         { path: "/clinics", icon: MdBusiness, label: "Clinics" },
+        { path: "/branches", icon: MdBusiness, label: "Branches" },
         { path: "/invoices", icon: MdReceipt, label: "Invoices" },
         { path: "/messages", icon: MdMessage, label: "Messages" },
       ];
@@ -105,6 +108,7 @@ const Sidebar = () => {
         { path: "/receptionist/addnew", icon: MdPersonAdd, label: "Add Receptionist" },
         { path: "/patient/addnew", icon: MdPersonAdd, label: "Add Patient" },
         { path: "/clinic/addnew", icon: MdBusiness, label: "Add Clinic" },
+        { path: "/branch/addnew", icon: MdBusiness, label: "Add Branch" },
       ];
     } else if (user?.role === "Admin") {
       return [
@@ -163,6 +167,13 @@ const Sidebar = () => {
               </div>
             )}
           </div>
+          <button 
+            className="collapse-btn"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {isCollapsed ? <MdChevronRight /> : <MdChevronLeft />}
+          </button>
         </div>
 
         {/* Navigation Menu */}
@@ -181,6 +192,9 @@ const Sidebar = () => {
                   <IconComponent />
                 </div>
                 {!isCollapsed && <span className="menu-label">{item.label}</span>}
+                {isCollapsed && isActive(item.path) && (
+                  <div className="active-indicator"></div>
+                )}
               </div>
             );
           })}
@@ -206,6 +220,9 @@ const Sidebar = () => {
                   <IconComponent />
                 </div>
                 {!isCollapsed && <span className="menu-label">{item.label}</span>}
+                {isCollapsed && isActive(item.path) && (
+                  <div className="active-indicator"></div>
+                )}
               </div>
             );
           })}

@@ -10,15 +10,12 @@ import {
   MdCake,
   MdBadge,
   MdLock,
-  MdLocalHospital,
-  MdMale,
-  MdFemale
+  MdLocalHospital
 } from "react-icons/md";
 import "../styles/AddNewPatient.css";
 
 const AddNewPatient = () => {
-  const { isAuthenticated } = useContext(Context);
-
+  const { isAuthenticated, user } = useContext(Context);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -37,7 +34,7 @@ const AddNewPatient = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
-  const navigateTo = useNavigate();
+  const navigate = useNavigate();
 
   const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -94,9 +91,15 @@ const AddNewPatient = () => {
 
     setLoading(true);
     try {
+      // Auto-assign clinic if user is Admin
+      const submitData = { ...formData };
+      if (user?.role === "Admin" && user?.clinicId) {
+        submitData.clinicId = user.clinicId;
+      }
+
       const response = await axios.post(
         "http://localhost:4000/api/v1/user/patient/register",
-        formData,
+        submitData,
         {
           withCredentials: true,
           headers: { "Content-Type": "application/json" },
@@ -104,7 +107,7 @@ const AddNewPatient = () => {
       );
       
       toast.success(response.data.message);
-      navigateTo("/patients");
+      navigate("/patients");
       
       // Reset form
       setFormData({
@@ -140,8 +143,13 @@ const AddNewPatient = () => {
     return <Navigate to={"/login"} />;
   }
 
+  // Check if user has permission to add patients
+  if (user?.role !== "SuperAdmin" && user?.role !== "Admin" && user?.role !== "Receptionist") {
+    return <Navigate to="/" replace />;
+  }
+
   return (
-    <section className="clinic-patient-page">
+    <section className="patient-page">
       <div className="patient-container">
         <div className="patient-header">
           <div className="header-content">
@@ -160,16 +168,13 @@ const AddNewPatient = () => {
             {/* Personal Information */}
             <div className="form-section">
               <div className="section-header">
-                <div className="section-icon">
-                  <MdLocalHospital />
-                </div>
                 <h3>Personal Information</h3>
+                <p>Enter the patient's personal details</p>
               </div>
               
               <div className="form-group-row">
                 <div className="form-group">
                   <label htmlFor="firstName" className="form-label">
-                    <MdPersonAdd className="input-icon" />
                     First Name *
                   </label>
                   <input
@@ -188,7 +193,6 @@ const AddNewPatient = () => {
 
                 <div className="form-group">
                   <label htmlFor="lastName" className="form-label">
-                    <MdPersonAdd className="input-icon" />
                     Last Name *
                   </label>
                   <input
@@ -209,7 +213,6 @@ const AddNewPatient = () => {
               <div className="form-group-row">
                 <div className="form-group">
                   <label htmlFor="email" className="form-label">
-                    <MdEmail className="input-icon" />
                     Email Address *
                   </label>
                   <input
@@ -228,7 +231,6 @@ const AddNewPatient = () => {
 
                 <div className="form-group">
                   <label htmlFor="phone" className="form-label">
-                    <MdPhone className="input-icon" />
                     Phone Number *
                   </label>
                   <input
@@ -249,7 +251,6 @@ const AddNewPatient = () => {
               <div className="form-group-row">
                 <div className="form-group">
                   <label htmlFor="nic" className="form-label">
-                    <MdBadge className="input-icon" />
                     CNIC Number *
                   </label>
                   <input
@@ -269,7 +270,6 @@ const AddNewPatient = () => {
 
                 <div className="form-group">
                   <label htmlFor="dob" className="form-label">
-                    <MdCake className="input-icon" />
                     Date of Birth *
                   </label>
                   <input
@@ -331,16 +331,13 @@ const AddNewPatient = () => {
             {/* Account & Medical Information */}
             <div className="form-section">
               <div className="section-header">
-                <div className="section-icon">
-                  <MdLock />
-                </div>
                 <h3>Account & Medical Information</h3>
+                <p>Enter account credentials and medical details</p>
               </div>
 
               <div className="form-group-row">
                 <div className="form-group">
                   <label htmlFor="password" className="form-label">
-                    <MdLock className="input-icon" />
                     Password *
                   </label>
                   <input
@@ -359,7 +356,6 @@ const AddNewPatient = () => {
 
                 <div className="form-group">
                   <label htmlFor="emergencyContact" className="form-label">
-                    <MdPhone className="input-icon" />
                     Emergency Contact
                   </label>
                   <input
@@ -430,7 +426,7 @@ const AddNewPatient = () => {
             <button 
               type="button" 
               className="cancel-btn"
-              onClick={() => navigateTo('/patients')}
+              onClick={() => navigate('/patients')}
             >
               Cancel
             </button>
@@ -446,7 +442,7 @@ const AddNewPatient = () => {
                 </>
               ) : (
                 <>
-                  <span className="btn-icon">➕</span>
+                  <MdPersonAdd className="btn-icon" />
                   Register Patient
                 </>
               )}

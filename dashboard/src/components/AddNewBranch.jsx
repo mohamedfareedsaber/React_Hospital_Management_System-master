@@ -12,7 +12,7 @@ import {
   MdAccessTime,
   MdBusiness
 } from "react-icons/md";
-
+import "../styles/AddNewBranch.css"; // Add this import
 const AddNewBranch = () => {
   const { isAuthenticated, user } = useContext(Context);
   const [clinics, setClinics] = useState([]);

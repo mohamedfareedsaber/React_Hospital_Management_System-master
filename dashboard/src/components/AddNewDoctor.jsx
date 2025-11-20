@@ -3,6 +3,13 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Context } from "../main";
 import axios from "axios";
+import { 
+  MdPersonAdd,
+  MdLocalHospital,
+  MdBusiness,
+  MdCameraAlt,
+  MdDelete
+} from "react-icons/md";
 import "../styles/AddNewDoctor.css";
 
 const AddNewDoctor = () => {
@@ -37,18 +44,20 @@ const AddNewDoctor = () => {
   const navigate = useNavigate();
 
   const departmentsArray = [
-    "Pediatrics",
-    "Orthopedics",
     "Cardiology",
     "Neurology",
-    "Oncology",
-    "Radiology",
-    "Physical Therapy",
+    "Orthopedics",
+    "Pediatrics",
     "Dermatology",
-    "ENT",
+    "Ophthalmology",
+    "Dentistry",
+    "Psychiatry",
+    "Radiology",
+    "Emergency",
     "General Surgery",
     "Internal Medicine",
-    "Emergency Medicine"
+    "Gynecology",
+    "Urology"
   ];
 
   // Fetch clinics and branches when component mounts
@@ -71,11 +80,16 @@ const AddNewDoctor = () => {
             "http://localhost:4000/api/v1/branch/getall",
             { withCredentials: true }
           );
-          setBranches(branchesResponse.data.branches || []);
+          const allBranches = branchesResponse.data.branches || [];
+          // Filter branches to only show those from the admin's clinic
+          const adminBranches = allBranches.filter(branch => 
+            branch.clinicId?._id === user.clinicId
+          );
+          setBranches(adminBranches);
         }
       } catch (error) {
         console.error("Failed to fetch data:", error);
-        toast.error("Failed to load data");
+        toast.error("Failed to load clinic data");
       }
     };
 
@@ -164,7 +178,7 @@ const AddNewDoctor = () => {
         ...prev,
         docAvatar: ""
       }));
-      toast.success("Avatar selected successfully!");
+      toast.success("Photo selected successfully!");
     };
 
     reader.onerror = () => {
@@ -211,19 +225,14 @@ const AddNewDoctor = () => {
     else if (formData.password.length < 8) newErrors.password = "Password must be at least 8 characters";
 
     if (!formData.doctorDepartment) newErrors.doctorDepartment = "Department is required";
-    if (!docAvatar) newErrors.docAvatar = "Doctor avatar is required";
+    if (!docAvatar) newErrors.docAvatar = "Doctor photo is required";
 
     // Clinic validation
     if (!formData.clinicId) newErrors.clinicId = "Clinic is required";
 
-    // Branch validation for Admin users
-    if (user?.role === "Admin" && !formData.branchId) {
+    // Branch validation
+    if (!formData.branchId) {
       newErrors.branchId = "Branch assignment is required";
-    }
-
-    // Branch validation for SuperAdmin users (optional)
-    if (user?.role === "SuperAdmin" && !formData.branchId) {
-      newErrors.branchId = "Branch assignment is recommended";
     }
 
     setErrors(newErrors);
@@ -322,17 +331,14 @@ const AddNewDoctor = () => {
     <section className="clinic-page">
       <div className="clinic-container">
         <div className="clinic-header">
-          <div className="clinic-logo">
-            <div className="medical-symbol">
-              <div className="cross-line-1"></div>
-              <div className="cross-line-2"></div>
-              <div className="circle"></div>
+          <div className="admin-header-content">
+            <div className="admin-icon">
+              <MdLocalHospital />
             </div>
-            <h1>MediCare Clinic</h1>
-          </div>
-          <div className="clinic-title">
-            <h2>Register New Doctor</h2>
-            <p>Join our team of medical professionals</p>
+            <div>
+              <h1>Add New Doctor</h1>
+              <p>Register a new medical professional to the system</p>
+            </div>
           </div>
         </div>
 
@@ -341,8 +347,8 @@ const AddNewDoctor = () => {
             {/* Personal Information Section */}
             <div className="form-section">
               <div className="section-header">
-                <div className="section-icon">👤</div>
                 <h3>Personal Information</h3>
+                <p>Enter the doctor's personal details</p>
               </div>
               <div className="section-content">
                 <div className="form-row">
@@ -505,8 +511,8 @@ const AddNewDoctor = () => {
             {/* Professional Information Section */}
             <div className="form-section">
               <div className="section-header">
-                <div className="section-icon">🏥</div>
                 <h3>Professional Information</h3>
+                <p>Enter the doctor's professional details</p>
               </div>
               <div className="section-content">
                 <div className="form-row">
@@ -586,7 +592,7 @@ const AddNewDoctor = () => {
                 <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="consultationFee" className="form-label">
-                      Consultation Fee (₹)
+                      Consultation Fee (PKR)
                     </label>
                     <input
                       type="number"
@@ -631,7 +637,7 @@ const AddNewDoctor = () => {
                   {/* Branch Selection for all users */}
                   <div className="form-group">
                     <label htmlFor="branchId" className="form-label">
-                      Branch Assignment {user?.role === "Admin" ? "*" : "(Recommended)"}
+                      Branch Assignment *
                     </label>
                     <select
                       id="branchId"
@@ -655,12 +661,9 @@ const AddNewDoctor = () => {
                       <span className="error-text">{errors.branchId}</span>
                     )}
                   </div>
-
-                  <div className="form-group">
-                    {/* Empty space to maintain layout */}
-                  </div>
                 </div>
 
+                {/* Photo Upload Section */}
                 <div className="form-row">
                   <div className="form-group full-width">
                     <label className="form-label">
@@ -676,17 +679,17 @@ const AddNewDoctor = () => {
                             <>
                               <img
                                 src={docAvatarPreview}
-                                alt="Doctor Avatar Preview"
+                                alt="Doctor Preview"
                                 className="avatar-image"
                               />
                               <div className="avatar-overlay">
-                                <span className="upload-icon">📷</span>
+                                <MdCameraAlt className="upload-icon" />
                                 <span className="upload-text">Change Photo</span>
                               </div>
                             </>
                           ) : (
                             <div className="avatar-placeholder">
-                              <span className="placeholder-icon">📷</span>
+                              <MdCameraAlt className="placeholder-icon" />
                               <span className="placeholder-text">Click to upload photo</span>
                               <span className="placeholder-subtext">JPG, PNG, WebP • Max 5MB</span>
                             </div>
@@ -709,6 +712,7 @@ const AddNewDoctor = () => {
                             className="remove-avatar-btn"
                             onClick={removeAvatar}
                           >
+                            <MdDelete />
                             Remove Photo
                           </button>
                         )}
@@ -758,7 +762,7 @@ const AddNewDoctor = () => {
                 </>
               ) : (
                 <>
-                  <span className="btn-icon">➕</span>
+                  <MdPersonAdd className="btn-icon" />
                   Register New Doctor
                 </>
               )}

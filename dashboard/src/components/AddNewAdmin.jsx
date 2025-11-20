@@ -3,6 +3,13 @@ import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "axios";
+import { 
+  MdPersonAdd,
+  MdBusiness,
+  MdLocalHospital,
+  MdGroups,
+  MdPerson
+} from "react-icons/md";
 import "../styles/AddNewAdmin.css";
 
 const AddNewAdmin = () => {
@@ -132,16 +139,16 @@ const AddNewAdmin = () => {
   const getRoleOptions = () => {
     if (user?.role === "SuperAdmin") {
       return [
-        { value: "Admin", label: "Clinic Administrator" },
-        { value: "BranchManager", label: "Branch Manager" },
-        { value: "Doctor", label: "Doctor" },
-        { value: "Receptionist", label: "Receptionist" }
+        { value: "Admin", label: "Clinic Administrator", icon: MdPerson },
+        { value: "BranchManager", label: "Branch Manager", icon: MdBusiness },
+        { value: "Doctor", label: "Doctor", icon: MdLocalHospital },
+        { value: "Receptionist", label: "Receptionist", icon: MdGroups }
       ];
     } else if (user?.role === "Admin") {
       return [
-        { value: "BranchManager", label: "Branch Manager" },
-        { value: "Doctor", label: "Doctor" },
-        { value: "Receptionist", label: "Receptionist" }
+        { value: "BranchManager", label: "Branch Manager", icon: MdBusiness },
+        { value: "Doctor", label: "Doctor", icon: MdLocalHospital },
+        { value: "Receptionist", label: "Receptionist", icon: MdGroups }
       ];
     }
     return [];
@@ -240,7 +247,7 @@ const AddNewAdmin = () => {
       );
       
       toast.success(response.data.message);
-      navigateTo("/users");
+      navigateTo("/dashboard");
       
       // Reset form
       setFormData({
@@ -302,7 +309,9 @@ const AddNewAdmin = () => {
       <div className="clinic-admin-container">
         <div className="clinic-admin-header">
           <div className="admin-header-content">
-            <div className="admin-icon">👨‍💼</div>
+            <div className="admin-icon">
+              <MdPersonAdd />
+            </div>
             <div>
               <h1>Add New User</h1>
               <p>Create a new account for clinic management</p>
@@ -684,7 +693,7 @@ const AddNewAdmin = () => {
             <button 
               type="button" 
               className="cancel-btn"
-              onClick={() => navigateTo('/users')}
+              onClick={() => navigateTo('/dashboard')}
             >
               Cancel
             </button>
@@ -700,7 +709,7 @@ const AddNewAdmin = () => {
                 </>
               ) : (
                 <>
-                  <span className="btn-icon">➕</span>
+                  <MdPersonAdd className="btn-icon" />
                   Create {getRoleDisplayName(selectedRole)}
                 </>
               )}

@@ -1,27 +1,27 @@
-/* Login.css */
+/* Login.css - Matching Sidebar Design System */
 .clinic-login-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f5f7fa;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  padding: 1rem;
+  padding: 2rem;
 }
 
 .login-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  max-width: 1200px;
+  max-width: 1000px;
   width: 100%;
   background: white;
-  border-radius: 25px;
+  border-radius: 15px;
   overflow: hidden;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
-  min-height: 700px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e9ecef;
 }
 
-/* Branding Section */
+/* Branding Section - Matching Sidebar Colors */
 .login-branding {
   background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
   color: white;
@@ -30,67 +30,55 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  overflow: hidden;
-}
-
-.login-branding::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
-  animation: float 20s linear infinite;
 }
 
 .brand-content {
-  position: relative;
-  z-index: 2;
   text-align: center;
+  width: 100%;
 }
 
 .medical-logo {
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .logo-icon {
-  font-size: 4rem;
+  font-size: 3.5rem;
   margin-bottom: 1rem;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+  color: #3498db;
 }
 
 .medical-logo h1 {
-  font-size: 2.5rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 600;
   margin: 0;
   background: linear-gradient(45deg, #fff, #e0f7fa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .brand-message {
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
 }
 
 .brand-message h2 {
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   font-weight: 600;
   margin: 0 0 1rem 0;
+  color: white;
 }
 
 .brand-message p {
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.6;
-  opacity: 0.9;
+  opacity: 0.8;
   margin: 0;
 }
 
 .features-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .feature {
@@ -99,19 +87,18 @@
   gap: 1rem;
   padding: 1rem;
   background: rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .feature-icon {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   color: #3498db;
 }
 
 .feature span {
   font-weight: 500;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 /* Form Section */
@@ -130,19 +117,19 @@
 
 .form-header {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
 }
 
 .form-header h2 {
-  font-size: 2.2rem;
-  font-weight: 700;
+  font-size: 1.8rem;
+  font-weight: 600;
   color: #2c3e50;
   margin: 0 0 0.5rem 0;
 }
 
 .form-header p {
-  color: #7f8c8d;
-  font-size: 1.1rem;
+  color: #6c757d;
+  font-size: 1rem;
   margin: 0;
 }
 
@@ -150,7 +137,7 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .input-group {
@@ -165,7 +152,7 @@
   gap: 0.5rem;
   font-weight: 600;
   color: #2c3e50;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .input-icon {
@@ -174,21 +161,19 @@
 }
 
 .form-input {
-  padding: 1rem 1.25rem;
-  border: 2px solid #e9ecef;
-  border-radius: 12px;
-  font-size: 1rem;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.95rem;
   transition: all 0.3s ease;
-  background: #f8f9fa;
+  background: white;
   font-family: inherit;
 }
 
 .form-input:focus {
   outline: none;
   border-color: #3498db;
-  background: white;
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-  transform: translateY(-1px);
 }
 
 .form-input.error {
@@ -198,6 +183,15 @@
 
 .form-input::placeholder {
   color: #a0aec0;
+}
+
+select.form-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 3rem;
 }
 
 /* Password Input */
@@ -212,7 +206,7 @@
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #7f8c8d;
+  color: #6c757d;
   cursor: pointer;
   font-size: 1.1rem;
   padding: 0.25rem;
@@ -227,7 +221,7 @@
 /* Error Text */
 .error-text {
   color: #e74c3c;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -236,17 +230,17 @@
 
 .error-text::before {
   content: "⚠";
-  font-size: 0.75rem;
+  font-size: 0.7rem;
 }
 
-/* Login Button */
+/* Login Button - Matching Dashboard Buttons */
 .login-btn {
   background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
   color: white;
   border: none;
-  padding: 1.25rem 2rem;
-  border-radius: 12px;
-  font-size: 1.1rem;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -254,12 +248,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
+  min-height: 48px;
 }
 
 .login-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(52, 152, 219, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
 }
 
 .login-btn:disabled {
@@ -273,8 +268,8 @@
 }
 
 .spinner {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border: 2px solid transparent;
   border-top: 2px solid white;
   border-radius: 50%;
@@ -295,6 +290,7 @@
   color: #27ae60;
   font-weight: 500;
   margin-bottom: 1rem;
+  font-size: 0.9rem;
 }
 
 .security-icon {
@@ -302,29 +298,45 @@
 }
 
 .admin-notice {
-  color: #7f8c8d;
-  font-size: 0.9rem;
+  color: #6c757d;
+  font-size: 0.85rem;
   margin: 0;
   font-style: italic;
 }
 
 /* Responsive Design */
-@media (max-width: 968px) {
+@media (max-width: 768px) {
+  .clinic-login-page {
+    padding: 1rem;
+  }
+  
   .login-container {
     grid-template-columns: 1fr;
     max-width: 500px;
   }
   
   .login-branding {
-    padding: 2rem;
-    min-height: 300px;
+    padding: 2rem 1.5rem;
+    min-height: auto;
+  }
+  
+  .login-form-section {
+    padding: 2rem 1.5rem;
   }
   
   .medical-logo h1 {
-    font-size: 2rem;
+    font-size: 1.8rem;
+  }
+  
+  .logo-icon {
+    font-size: 3rem;
   }
   
   .brand-message h2 {
+    font-size: 1.3rem;
+  }
+  
+  .form-header h2 {
     font-size: 1.5rem;
   }
 }
@@ -335,37 +347,73 @@
   }
   
   .login-container {
-    border-radius: 20px;
+    border-radius: 12px;
   }
   
   .login-branding {
-    padding: 1.5rem;
+    padding: 1.5rem 1rem;
   }
   
   .login-form-section {
-    padding: 2rem 1.5rem;
+    padding: 1.5rem 1rem;
   }
   
-  .form-header h2 {
-    font-size: 1.8rem;
+  .medical-logo h1 {
+    font-size: 1.6rem;
   }
   
-  .features-list {
-    gap: 1rem;
+  .logo-icon {
+    font-size: 2.5rem;
   }
   
   .feature {
     padding: 0.75rem;
   }
+  
+  .feature span {
+    font-size: 0.9rem;
+  }
 }
 
 /* Animations */
-@keyframes float {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  100% { transform: translate(-20px, -20px) rotate(360deg); }
-}
-
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+/* Enhanced focus states for accessibility */
+.form-input:focus-visible {
+  outline: 2px solid #3498db;
+  outline-offset: 2px;
+}
+
+/* Loading state improvements */
+.login-btn.loading {
+  position: relative;
+  overflow: hidden;
+}
+
+.login-btn.loading::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
 }

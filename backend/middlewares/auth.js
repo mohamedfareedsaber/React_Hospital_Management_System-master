@@ -8,7 +8,8 @@ export const isAuthenticated = catchAsyncErrors(async (req, res, next) => {
   const token = req.cookies.token || 
                 req.cookies.adminToken || 
                 req.cookies.patientToken || 
-                req.cookies.doctorToken;
+                req.cookies.doctorToken ||
+                req.cookies.branchManagerToken;
   
   if (!token) {
     return next(new ErrorHandler("Please login to access this resource!", 401));
@@ -62,9 +63,13 @@ export const isSuperAdminAuthenticated = [isAuthenticated, isAuthorized("SuperAd
 export const isDoctorAuthenticated = [isAuthenticated, isAuthorized("Doctor")];
 export const isPatientAuthenticated = [isAuthenticated, isAuthorized("Patient")];
 export const isReceptionistAuthenticated = [isAuthenticated, isAuthorized("Receptionist")];
+export const isBranchManagerAuthenticated = [isAuthenticated, isAuthorized("BranchManager")];
 
-// Staff middleware (Admin, Doctor, Receptionist)
-export const isStaffAuthenticated = [isAuthenticated, isAuthorized("Admin", "SuperAdmin", "Doctor", "Receptionist")];
+// Staff middleware (Admin, Doctor, Receptionist, BranchManager)
+export const isStaffAuthenticated = [isAuthenticated, isAuthorized("Admin", "SuperAdmin", "Doctor", "Receptionist", "BranchManager")];
 
-// Clinic management middleware (Admin and SuperAdmin)
-export const isClinicManagementAuthenticated = [isAuthenticated, isAuthorized("Admin", "SuperAdmin")];
+// Clinic management middleware (Admin, SuperAdmin, and BranchManager)
+export const isClinicManagementAuthenticated = [isAuthenticated, isAuthorized("Admin", "SuperAdmin", "BranchManager")];
+
+// Management middleware (Admin, SuperAdmin, BranchManager, Receptionist)
+export const isManagementAuthenticated = [isAuthenticated, isAuthorized("Admin", "SuperAdmin", "BranchManager", "Receptionist")];

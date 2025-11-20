@@ -1,28 +1,26 @@
 /* AddNewAdmin.css */
 .clinic-admin-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 2rem 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #f5f7fa;
+  padding: 2rem;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .clinic-admin-container {
   background: white;
-  border-radius: 20px;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   max-width: 900px;
   width: 100%;
-  margin: 2rem;
+  margin: 0 auto;
+  border: 1px solid #e9ecef;
 }
 
 .clinic-admin-header {
-  background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
   color: white;
-  padding: 2.5rem;
+  padding: 2rem;
 }
 
 .admin-header-content {
@@ -32,51 +30,57 @@
 }
 
 .admin-icon {
-  font-size: 3rem;
-  background: rgba(255, 255, 255, 0.2);
+  font-size: 2.5rem;
+  background: rgba(255, 255, 255, 0.1);
   padding: 1rem;
-  border-radius: 50%;
-  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .admin-header-content h1 {
-  font-size: 2.2rem;
-  font-weight: 700;
+  font-size: 1.8rem;
+  font-weight: 600;
   margin: 0 0 0.5rem 0;
+  background: linear-gradient(45deg, #fff, #e0f7fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .admin-header-content p {
-  opacity: 0.9;
-  font-size: 1.1rem;
+  opacity: 0.8;
+  font-size: 1rem;
   margin: 0;
   line-height: 1.5;
 }
 
 .clinic-admin-form {
-  padding: 2.5rem;
+  padding: 2rem;
 }
 
 .form-grid {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .form-section {
   background: #f8f9fa;
-  border-radius: 15px;
-  padding: 2rem;
+  border-radius: 12px;
+  padding: 1.5rem;
   border: 1px solid #e9ecef;
 }
 
 .section-header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 2px solid #e9ecef;
+  border-bottom: 1px solid #e9ecef;
 }
 
 .section-header h3 {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 600;
   color: #2c3e50;
   margin: 0 0 0.5rem 0;
@@ -85,14 +89,14 @@
 .section-header p {
   color: #6c757d;
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .form-group-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
 .form-group {
@@ -100,11 +104,15 @@
   flex-direction: column;
 }
 
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
 .form-label {
   font-weight: 600;
-  color: #2d3748;
+  color: #2c3e50;
   margin-bottom: 0.5rem;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -112,14 +120,14 @@
 
 .form-label::after {
   content: "*";
-  color: #e53e3e;
+  color: #e74c3c;
 }
 
 .form-input {
-  padding: 1rem 1.25rem;
+  padding: 0.875rem 1rem;
   border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
   transition: all 0.3s ease;
   background: white;
   font-family: inherit;
@@ -129,7 +137,6 @@
   outline: none;
   border-color: #3498db;
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-  transform: translateY(-1px);
 }
 
 .form-input.error {
@@ -139,6 +146,12 @@
 
 .form-input::placeholder {
   color: #a0aec0;
+}
+
+.form-input:disabled {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  cursor: not-allowed;
 }
 
 select.form-input {
@@ -152,8 +165,8 @@ select.form-input {
 
 .error-text {
   color: #e74c3c;
-  font-size: 0.875rem;
-  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -162,7 +175,14 @@ select.form-input {
 
 .error-text::before {
   content: "⚠";
-  font-size: 0.75rem;
+  font-size: 0.7rem;
+}
+
+.info-text {
+  color: #3498db;
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+  font-style: italic;
 }
 
 .form-actions {
@@ -170,22 +190,22 @@ select.form-input {
   gap: 1rem;
   justify-content: flex-end;
   margin-top: 2rem;
-  padding-top: 2rem;
+  padding-top: 1.5rem;
   border-top: 1px solid #e9ecef;
 }
 
 .cancel-btn, .submit-btn {
-  padding: 1rem 2rem;
+  padding: 0.875rem 1.5rem;
   border: none;
-  border-radius: 12px;
-  font-size: 1.1rem;
+  border-radius: 8px;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 56px;
+  min-height: 48px;
 }
 
 .cancel-btn {
@@ -195,18 +215,18 @@ select.form-input {
 
 .cancel-btn:hover {
   background: #5a6268;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
 }
 
 .submit-btn {
-  background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
   color: white;
 }
 
 .submit-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(39, 174, 96, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
 }
 
 .submit-btn:disabled {
@@ -220,8 +240,8 @@ select.form-input {
 }
 
 .spinner {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border: 2px solid transparent;
   border-top: 2px solid white;
   border-radius: 50%;
@@ -229,7 +249,7 @@ select.form-input {
 }
 
 .btn-icon {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
 @keyframes spin {
@@ -239,12 +259,12 @@ select.form-input {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .clinic-admin-container {
-    margin: 1rem;
+  .clinic-admin-page {
+    padding: 1rem;
   }
   
   .clinic-admin-header {
-    padding: 2rem 1.5rem;
+    padding: 1.5rem;
   }
   
   .admin-header-content {
@@ -254,7 +274,7 @@ select.form-input {
   }
   
   .clinic-admin-form {
-    padding: 2rem 1.5rem;
+    padding: 1.5rem;
   }
   
   .form-group-row {
@@ -273,18 +293,22 @@ select.form-input {
 
 @media (max-width: 480px) {
   .clinic-admin-page {
-    padding: 1rem 0.5rem;
+    padding: 0.5rem;
   }
   
   .clinic-admin-header {
-    padding: 1.5rem 1rem;
+    padding: 1.25rem;
   }
   
   .clinic-admin-form {
-    padding: 1.5rem 1rem;
+    padding: 1.25rem;
   }
   
   .form-section {
-    padding: 1.5rem;
+    padding: 1.25rem;
+  }
+  
+  .admin-header-content h1 {
+    font-size: 1.5rem;
   }
 }

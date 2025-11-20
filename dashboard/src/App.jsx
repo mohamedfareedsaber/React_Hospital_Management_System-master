@@ -3,7 +3,7 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Navigate
+  Navigate,
 } from "react-router-dom";
 
 import { Context } from "./main";
@@ -11,6 +11,7 @@ import axios from "axios";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+// Components
 import Dashboard from "./components/Dashboard";
 import Login from "./components/Login";
 import AddNewDoctor from "./components/AddNewDoctor";
@@ -20,7 +21,6 @@ import Patients from "./components/Patients";
 import Receptionists from "./components/Receptionists";
 import AddNewAdmin from "./components/AddNewAdmin";
 import Sidebar from "./components/Sidebar";
-import AddNewReceptionist from "./components/AddNewReceptionist";
 import AddNewPatient from "./components/AddNewPatient";
 import Clinics from "./components/Clinics";
 import Appointments from "./components/Appointments";
@@ -28,7 +28,6 @@ import Invoices from "./components/Invoices";
 import Profile from "./components/Profile";
 import Settings from "./components/Settings";
 import LoadingSpinner from "./components/LoadingSpinner";
-
 import CreateInvoice from "./components/CreateInvoice";
 import InvoiceDetails from "./components/InvoiceDetails";
 import UpdateClinic from "./components/UpdateClinic";
@@ -37,77 +36,83 @@ import UpdateDoctor from "./components/UpdateDoctor";
 import AddNewClinic from "./components/AddNewClinic";
 import AddNewBranch from "./components/AddNewBranch";
 import Branches from "./components/Branches";
+// In your main App.js or routing file
+import AddAppointment from "./components/AddAppointment";
 
-import "./App.css";
+
 
 const App = () => {
-  const { isAuthenticated, setIsAuthenticated, setUser, user, loading: contextLoading } = useContext(Context);
+  const {
+    isAuthenticated,
+    setIsAuthenticated,
+    setUser,
+    user,
+    loading: contextLoading,
+  } = useContext(Context);
+
   const [localLoading, setLocalLoading] = useState(true);
 
-  // ====================
-  // FETCH USER
-  // ====================
+  // ============================
+  // FETCH USER DATA ONCE
+  // ============================
   useEffect(() => {
     const getUser = async () => {
       try {
-        setLocalLoading(true);
         const res = await axios.get(
           "http://localhost:4000/api/v1/user/admin/me",
           { withCredentials: true }
         );
 
-        if (res.data && res.data.success) {
-          setIsAuthenticated(true);
+        if (res.data?.success) {
           setUser(res.data.user);
+          setIsAuthenticated(true);
         } else {
-          setIsAuthenticated(false);
           setUser(null);
+          setIsAuthenticated(false);
         }
-      } catch (err) {
-        setIsAuthenticated(false);
+      } catch (error) {
         setUser(null);
+        setIsAuthenticated(false);
       } finally {
         setLocalLoading(false);
       }
     };
 
-    // Only fetch if context is done loading and not authenticated
-    if (!contextLoading && !isAuthenticated) {
+    if (!contextLoading) {
       getUser();
-    } else if (contextLoading) {
-      setLocalLoading(true);
-    } else {
-      setLocalLoading(false);
     }
-  }, [setIsAuthenticated, setUser, contextLoading, isAuthenticated]);
+  }, [contextLoading, setUser, setIsAuthenticated]);
 
-  // ====================
-  // PROTECTED ROUTE
-  // ====================
+  // ============================
+  // PROTECTED ROUTES
+  // ============================
   const ProtectedRoute = ({ children, allowedRoles = [] }) => {
-    if (localLoading || contextLoading) return <LoadingSpinner />;
+    if (contextLoading || localLoading) return <LoadingSpinner />;
 
     if (!isAuthenticated) return <Navigate to="/login" replace />;
 
-    if (allowedRoles.length > 0 && user) {
-      if (!allowedRoles.includes(user.role)) {
-        return <Navigate to="/" replace />;
-      }
+    if (allowedRoles.length > 0 && user && !allowedRoles.includes(user.role)) {
+      return <Navigate to="/" replace />;
     }
 
     return children;
   };
 
-  // ====================
-  // PUBLIC ROUTE
-  // ====================
+  // ============================
+  // PUBLIC ROUTES
+  // ============================
   const PublicRoute = ({ children }) => {
-    if (localLoading || contextLoading) return <LoadingSpinner />;
+    if (contextLoading || localLoading) return <LoadingSpinner />;
+
     if (isAuthenticated) return <Navigate to="/" replace />;
+
     return children;
   };
 
-  if (localLoading || contextLoading) return <LoadingSpinner />;
+  // ============================
+  // INITIAL LOADING
+  // ============================
+  if (contextLoading || localLoading) return <LoadingSpinner />;
 
   return (
     <Router>
@@ -222,24 +227,15 @@ const App = () => {
               }
             />
 
-            <Route
-              path="/receptionist/addnew"
-              element={
-                <ProtectedRoute>
-                  <AddNewReceptionist />
-                </ProtectedRoute>
-              }
-            />
-
             {/* CLINICS */}
-            <Route
-              path="/clinics"
-              element={
-                <ProtectedRoute allowedRoles={["SuperAdmin"]}>
-                  <Clinics />
-                </ProtectedRoute>
-              }
-            />
+           <Route
+  path="/clinics"
+  element={
+    <ProtectedRoute allowedRoles={["SuperAdmin", "Admin"]}>
+      <Clinics />
+    </ProtectedRoute>
+  }
+/>
 
             <Route
               path="/clinic/addnew"
@@ -279,11 +275,20 @@ const App = () => {
             />
 
             {/* APPOINTMENTS */}
+            
             <Route
               path="/appointments"
               element={
                 <ProtectedRoute>
                   <Appointments />
+                </ProtectedRoute>
+              }
+            />
+             <Route
+              path="/appointment/addnew"
+              element={
+                <ProtectedRoute>
+                  <AddAppointment />
                 </ProtectedRoute>
               }
             />
@@ -345,7 +350,7 @@ const App = () => {
               }
             />
 
-            {/* 404 → Redirect */}
+            {/* 404 */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

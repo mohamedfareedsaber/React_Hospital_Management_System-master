@@ -11,7 +11,7 @@ import {
   MdAccessTime,
   MdSettings
 } from "react-icons/md";
-
+import "../styles/AddNewClinic.css"; // Add this import
 const AddNewClinic = () => {
   const { isAuthenticated, user } = useContext(Context);
   const [formData, setFormData] = useState({

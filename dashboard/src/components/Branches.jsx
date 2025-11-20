@@ -15,7 +15,7 @@ import {
   MdAccessTime,
   MdBusiness
 } from "react-icons/md";
-
+import "../styles/Branches.css"; // Add this import
 const Branches = () => {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
