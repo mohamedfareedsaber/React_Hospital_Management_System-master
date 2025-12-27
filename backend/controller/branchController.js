@@ -1,3 +1,4 @@
+// contents of file
 import { catchAsyncErrors } from "../middlewares/catchAsyncErrors.js";
 import ErrorHandler from "../middlewares/error.js";
 import { Branch } from "../models/branchSchema.js";
@@ -71,30 +72,36 @@ export const createBranch = catchAsyncErrors(async (req, res, next) => {
 /* ============================================================
    GET ALL BRANCHES
 ============================================================ */
-/* ============================================================
-   GET ALL BRANCHES
-============================================================ */
 export const getAllBranches = catchAsyncErrors(async (req, res, next) => {
   const { clinicId, isActive } = req.query;
 
   let query = {};
 
-  // Role-based filtering
-  if (req.user.role === "SuperAdmin") {
-    if (clinicId) query.clinicId = clinicId;
-  } else if (req.user.role === "Admin") {
-    query.clinicId = req.user.clinicId;
-  } else if (req.user.role === "BranchManager") {
-    query._id = req.user.branchId;
-  } else if (req.user.role === "Doctor" || req.user.role === "Receptionist") {
-    query.clinicId = req.user.clinicId;
-    if (req.user.branchId) {
+  // If request is authenticated use role-based filtering.
+  // If unauthenticated (req.user is undefined) treat as public request:
+  // return active branches only (optionally filtered by clinicId).
+  if (req.user) {
+    if (req.user.role === "SuperAdmin") {
+      if (clinicId) query.clinicId = clinicId;
+    } else if (req.user.role === "Admin") {
+      query.clinicId = req.user.clinicId;
+    } else if (req.user.role === "BranchManager") {
       query._id = req.user.branchId;
+    } else if (req.user.role === "Doctor" || req.user.role === "Receptionist") {
+      query.clinicId = req.user.clinicId;
+      if (req.user.branchId) {
+        query._id = req.user.branchId;
+      }
+    } else {
+      return next(new ErrorHandler("Not authorized to access branches!", 403));
     }
   } else {
-    return next(new ErrorHandler("Not authorized to access branches!", 403));
+    // Public callers: only show active branches. Allow clinicId filter if provided.
+    if (clinicId) query.clinicId = clinicId;
+    query.isActive = true;
   }
 
+  // Explicit isActive query param overrides default behaviour above
   if (isActive !== undefined) {
     query.isActive = isActive === "true";
   }
@@ -107,6 +114,7 @@ export const getAllBranches = catchAsyncErrors(async (req, res, next) => {
     branches: branches || []
   });
 });
+
 /* ============================================================
    GET BRANCH DETAILS
 ============================================================ */
@@ -253,10 +261,10 @@ export const deleteBranch = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  // Check for associated appointments
+  // Check for associated appointments (use clinicInfo.branchId)
   const appointmentsCount = await Appointment.countDocuments({
-    "branch.id": branch._id,
-    status: { $in: ["Pending", "Confirmed"] }
+    "clinicInfo.branchId": branch._id,
+    status: { $in: ["Scheduled", "Confirmed", "Checked-In"] }
   });
 
   if (appointmentsCount > 0) {
@@ -316,8 +324,8 @@ export const getBranchStats = catchAsyncErrors(async (req, res, next) => {
     User.countDocuments({ branchId, role: "Doctor", isActive: true }),
     User.countDocuments({ clinicId: branch.clinicId, role: "Patient", isActive: true }),
     Appointment.countDocuments({
-      "branch.id": branchId,
-      status: { $in: ["pending", "confirmed", "approved"] }
+      "clinicInfo.branchId": branchId,
+      status: { $in: ["Scheduled", "Confirmed", "Checked-In"] }
     }),
     User.countDocuments({
       branchId,
@@ -325,28 +333,28 @@ export const getBranchStats = catchAsyncErrors(async (req, res, next) => {
       isActive: true
     }),
     Appointment.countDocuments({
-      "branch.id": branchId,
-      appointment_date: {
+      "clinicInfo.branchId": branchId,
+      "appointmentDetails.date": {
         $gte: todayStart,
-        $lt: todayEnd
+        $lte: todayEnd
       },
-      status: { $in: ["pending", "confirmed", "approved"] }
+      status: { $in: ["Scheduled", "Confirmed", "Checked-In"] }
     }),
     Appointment.aggregate([
       {
         $match: {
-          "branch.id": branch._id,
-          status: "completed",
-          appointment_date: {
+          "clinicInfo.branchId": branch._id,
+          status: "Completed",
+          "appointmentDetails.date": {
             $gte: monthStart,
-            $lt: monthEnd
+            $lte: monthEnd
           }
         }
       },
       { 
         $group: { 
           _id: null, 
-          total: { $sum: "$consultationFee" } 
+          total: { $sum: "$financialInfo.consultationFee" } 
         } 
       }
     ])

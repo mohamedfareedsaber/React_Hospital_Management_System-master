@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
-import { api } from "./api/client";
+import axios from "axios";
 
 // Create context with default values
 export const Context = createContext({
@@ -23,7 +23,14 @@ const AppWrapper = () => {
     const checkAuth = async () => {
       try {
         setLoading(true);
-        const response = await api.get("/user/profile/me");
+        const response = await axios.get(
+          "http://localhost:4000/api/v1/user/admin/me",
+          { 
+            withCredentials: true,
+            timeout: 10000 // Add timeout to prevent hanging requests
+          }
+        );
+        
         if (response.data && response.data.success) {
           setIsAuthenticated(true);
           setUser(response.data.user);
@@ -32,12 +39,14 @@ const AppWrapper = () => {
           setUser(null);
         }
       } catch (error) {
+        console.log("User not authenticated:", error.response?.data?.message || error.message);
         setIsAuthenticated(false);
         setUser(null);
       } finally {
         setLoading(false);
       }
     };
+
     checkAuth();
   }, []);
 

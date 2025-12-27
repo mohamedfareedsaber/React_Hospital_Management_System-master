@@ -7,7 +7,7 @@ import {
 } from "react-router-dom";
 
 import { Context } from "./main";
-import { api } from "./api/client";
+import axios from "axios";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -38,8 +38,6 @@ import AddNewBranch from "./components/AddNewBranch";
 import Branches from "./components/Branches";
 // In your main App.js or routing file
 import AddAppointment from "./components/AddAppointment";
-import UserArea from "./users/UserArea";
-import DoctorPatients from "./users/doctor/Patients";
 
 
 
@@ -60,7 +58,10 @@ const App = () => {
   useEffect(() => {
     const getUser = async () => {
       try {
-        const res = await api.get("/user/profile/me");
+        const res = await axios.get(
+          "http://localhost:4000/api/v1/user/admin/me",
+          { withCredentials: true }
+        );
 
         if (res.data?.success) {
           setUser(res.data.user);
@@ -141,23 +142,6 @@ const App = () => {
             />
 
             <Route
-              path="/me"
-              element={
-                <ProtectedRoute>
-                  <UserArea />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/doctor/patients"
-              element={
-                <ProtectedRoute allowedRoles={["Doctor"]}>
-                  <DoctorPatients />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
               path="/dashboard"
               element={
                 <ProtectedRoute>
@@ -170,7 +154,7 @@ const App = () => {
             <Route
               path="/doctors"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <Doctors />
                 </ProtectedRoute>
               }
@@ -179,7 +163,7 @@ const App = () => {
             <Route
               path="/doctor/addnew"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <AddNewDoctor />
                 </ProtectedRoute>
               }
@@ -188,7 +172,7 @@ const App = () => {
             <Route
               path="/doctor/update/:id"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <UpdateDoctor />
                 </ProtectedRoute>
               }
@@ -208,7 +192,7 @@ const App = () => {
             <Route
               path="/messages"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <Messages />
                 </ProtectedRoute>
               }
@@ -218,7 +202,7 @@ const App = () => {
             <Route
               path="/patients"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <Patients />
                 </ProtectedRoute>
               }
@@ -227,7 +211,7 @@ const App = () => {
             <Route
               path="/patient/addnew"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin", "Receptionist"]}>
+                <ProtectedRoute>
                   <AddNewPatient />
                 </ProtectedRoute>
               }
@@ -244,14 +228,14 @@ const App = () => {
             />
 
             {/* CLINICS */}
-            <Route
-              path="/clinics"
-              element={
-                <ProtectedRoute allowedRoles={["SuperAdmin"]}>
-                  <Clinics />
-                </ProtectedRoute>
-              }
-            />
+           <Route
+  path="/clinics"
+  element={
+    <ProtectedRoute allowedRoles={["SuperAdmin", "Admin"]}>
+      <Clinics />
+    </ProtectedRoute>
+  }
+/>
 
             <Route
               path="/clinic/addnew"
@@ -275,7 +259,7 @@ const App = () => {
             <Route
               path="/branches"
               element={
-                <ProtectedRoute allowedRoles={["SuperAdmin", "Admin"]}>
+                <ProtectedRoute allowedRoles={["SuperAdmin"]}>
                   <Branches />
                 </ProtectedRoute>
               }
@@ -300,10 +284,10 @@ const App = () => {
                 </ProtectedRoute>
               }
             />
-            <Route
+             <Route
               path="/appointment/addnew"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "Receptionist", "BranchManager", "Patient"]}>
+                <ProtectedRoute>
                   <AddAppointment />
                 </ProtectedRoute>
               }
@@ -322,7 +306,7 @@ const App = () => {
             <Route
               path="/invoices"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <Invoices />
                 </ProtectedRoute>
               }
@@ -331,7 +315,7 @@ const App = () => {
             <Route
               path="/invoice/create"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <CreateInvoice />
                 </ProtectedRoute>
               }
@@ -340,7 +324,7 @@ const App = () => {
             <Route
               path="/invoice/:id"
               element={
-                <ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}>
+                <ProtectedRoute>
                   <InvoiceDetails />
                 </ProtectedRoute>
               }

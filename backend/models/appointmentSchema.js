@@ -6,18 +6,24 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     unique: true,
     sparse: true,
+    index: true
   },
+  
+  // Reference fields
   patientId: {
     type: mongoose.Schema.ObjectId,
     ref: "User",
     required: [true, "Patient Id Is Required!"],
+    index: true
   },
   doctorId: {
     type: mongoose.Schema.ObjectId,
     ref: "User",
     required: [true, "Doctor Id Is Required!"],
+    index: true
   },
-  // Patient Information (can be auto-filled from User or manually entered)
+  
+  // Patient Information
   patientInfo: {
     firstName: {
       type: String,
@@ -84,7 +90,13 @@ const appointmentSchema = new mongoose.Schema({
       name: String,
       phone: String,
       relationship: String
-    }
+    },
+    bloodGroup: {
+      type: String,
+      enum: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"]
+    },
+    height: Number,
+    weight: Number
   },
   
   // Appointment Details
@@ -92,21 +104,27 @@ const appointmentSchema = new mongoose.Schema({
     date: {
       type: Date,
       required: [true, "Appointment Date Is Required!"],
-      validate: {
-        validator: function(v) {
-          return v >= new Date().setHours(0, 0, 0, 0);
-        },
-        message: "Appointment date cannot be in the past!"
-      }
+      index: true
     },
     time: {
       type: String,
       required: [true, "Appointment Time Is Required!"],
       match: [/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Please provide a valid time in HH:MM format!"]
     },
+    endTime: {
+      type: String,
+      default: function() {
+        if (!this.time || !this.duration) return null;
+        const [hours, minutes] = this.time.split(':').map(Number);
+        const endMinutes = minutes + this.duration;
+        const endHours = hours + Math.floor(endMinutes / 60);
+        const endMins = endMinutes % 60;
+        return `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
+      }
+    },
     duration: {
       type: Number,
-      default: 30, // minutes
+      default: 30,
       min: [15, "Duration must be at least 15 minutes!"],
       max: [180, "Duration cannot exceed 3 hours!"]
     },
@@ -116,12 +134,13 @@ const appointmentSchema = new mongoose.Schema({
       enum: [
         "Cardiology", "Dermatology", "Neurology", "Orthopedics", 
         "Pediatrics", "General Medicine", "Dentistry", "Ophthalmology",
-        "Psychiatry", "Gynecology", "Urology", "ENT"
-      ]
+        "Psychiatry", "Gynecology", "Urology", "ENT", "Physiotherapy"
+      ],
+      index: true
     },
     type: {
       type: String,
-      enum: ["New", "Follow-up", "Emergency", "Routine Checkup", "Consultation", "Surgery"],
+      enum: ["New", "Follow-up", "Emergency", "Routine Checkup", "Consultation", "Surgery", "Procedure"],
       default: "New"
     },
     priority: {
@@ -131,8 +150,12 @@ const appointmentSchema = new mongoose.Schema({
     },
     mode: {
       type: String,
-      enum: ["In-Person", "Video Call", "Phone Call"],
+      enum: ["In-Person", "Video Call", "Phone Call", "Home Visit"],
       default: "In-Person"
+    },
+    reason: {
+      type: String,
+      maxLength: [500, "Reason cannot exceed 500 characters!"]
     }
   },
   
@@ -147,16 +170,44 @@ const appointmentSchema = new mongoose.Schema({
       maxLength: [500, "Chief complaint cannot exceed 500 characters!"]
     },
     medicalHistory: String,
-    allergies: [String],
-    currentMedications: [String],
+    allergies: [{
+      name: String,
+      severity: {
+        type: String,
+        enum: ["Mild", "Moderate", "Severe"]
+      },
+      reaction: String
+    }],
+    currentMedications: [{
+      name: String,
+      dosage: String,
+      frequency: String,
+      prescribedBy: String
+    }],
     vitalSigns: {
-      bloodPressure: String,
+      bloodPressure: {
+        systolic: Number,
+        diastolic: Number
+      },
       heartRate: Number,
       temperature: Number,
+      oxygenSaturation: Number,
+      respiratoryRate: Number,
       weight: Number,
-      height: Number
+      height: Number,
+      bmi: {
+        type: Number,
+        default: function() {
+          if (!this.weight || !this.height) return null;
+          return (this.weight / ((this.height/100) ** 2)).toFixed(1);
+        }
+      }
     },
-    medicalNotes: String // Added missing field
+    medicalNotes: String,
+    diagnosis: String,
+    prescription: String,
+    testsRecommended: [String],
+    followUpInstructions: String
   },
   
   // Clinic & Branch Information
@@ -164,7 +215,8 @@ const appointmentSchema = new mongoose.Schema({
     clinicId: {
       type: mongoose.Schema.ObjectId,
       ref: "Clinic",
-      required: true
+      required: true,
+      index: true
     },
     clinicName: {
       type: String,
@@ -173,13 +225,16 @@ const appointmentSchema = new mongoose.Schema({
     branchId: {
       type: mongoose.Schema.ObjectId,
       ref: "Branch",
-      required: true
+      required: true,
+      index: true
     },
     branchName: {
       type: String,
       required: true
     },
-    roomNumber: String
+    roomNumber: String,
+    floor: String,
+    building: String
   },
   
   // Doctor Information
@@ -193,7 +248,11 @@ const appointmentSchema = new mongoose.Schema({
       required: true
     },
     specialization: String,
-    qualification: String
+    qualification: String,
+    doctorId: {
+      type: mongoose.Schema.ObjectId,
+      ref: "User"
+    }
   },
   
   // Status & Tracking
@@ -201,9 +260,11 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     enum: [
       "Scheduled", "Confirmed", "Checked-In", "In-Progress", 
-      "Completed", "Cancelled", "No-Show", "Rescheduled"
+      "Completed", "Cancelled", "No-Show", "Rescheduled",
+      "On-Hold", "Waitlisted", "Teleconsultation", "Discharged"
     ],
-    default: "Scheduled"
+    default: "Scheduled",
+    index: true
   },
   statusHistory: [{
     status: String,
@@ -215,11 +276,15 @@ const appointmentSchema = new mongoose.Schema({
       type: mongoose.Schema.ObjectId,
       ref: "User"
     },
-    notes: String
+    notes: String,
+    ipAddress: String,
+    userAgent: String
   }],
   
   // Timestamps for tracking
   checkedInAt: Date,
+  consultationStartAt: Date,
+  consultationEndAt: Date,
   completedAt: Date,
   
   // Financial Information
@@ -234,20 +299,38 @@ const appointmentSchema = new mongoose.Schema({
       default: 0,
       min: [0, "Paid amount cannot be negative!"]
     },
+    pendingAmount: {
+      type: Number,
+      default: function() {
+        const totalFees = this.consultationFee + (this.procedureFee || 0) + (this.medicationFee || 0);
+        const discounts = this.discounts?.reduce((sum, discount) => {
+          return discount.type === "Percentage" 
+            ? sum + (totalFees * discount.value / 100)
+            : sum + discount.value;
+        }, 0) || 0;
+        return Math.max(0, totalFees - discounts - this.paidAmount);
+      }
+    },
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Partial", "Refunded", "Insurance"],
+      enum: ["Pending", "Paid", "Partial", "Refunded", "Insurance", "Failed"],
       default: "Pending"
     },
     paymentMethod: {
       type: String,
-      enum: ["Cash", "Card", "Online", "Insurance", "None"],
+      enum: ["Cash", "Card", "Online", "Insurance", "Bank Transfer", "Mobile Payment", "None"],
       default: "None"
     },
     insuranceInfo: {
       provider: String,
       policyNumber: String,
-      coverage: Number
+      coverage: {
+        type: Number,
+        min: 0,
+        max: 100
+      },
+      claimNumber: String,
+      approvalDate: Date
     },
     discounts: [{
       type: {
@@ -255,11 +338,28 @@ const appointmentSchema = new mongoose.Schema({
         enum: ["Percentage", "Fixed"]
       },
       value: Number,
-      reason: String
-    }]
+      reason: String,
+      approvedBy: {
+        type: mongoose.Schema.ObjectId,
+        ref: "User"
+      }
+    }],
+    taxes: [{
+      name: String,
+      rate: Number,
+      amount: Number
+    }],
+    totalAmount: {
+      type: Number,
+      default: function() {
+        const base = this.consultationFee + (this.procedureFee || 0) + (this.medicationFee || 0);
+        const taxAmount = this.taxes?.reduce((sum, tax) => sum + tax.amount, 0) || 0;
+        return base + taxAmount;
+      }
+    }
   },
   
-  // Payment History (Added missing field)
+  // Payment History
   paymentHistory: [{
     amount: Number,
     method: String,
@@ -272,14 +372,32 @@ const appointmentSchema = new mongoose.Schema({
       default: Date.now
     },
     notes: String,
-    transactionId: String
+    transactionId: String,
+    referenceNumber: String,
+    gateway: String,
+    status: {
+      type: String,
+      enum: ["Success", "Failed", "Pending", "Refunded"]
+    },
+    receiptUrl: String
   }],
   
   // Additional Features
   reminders: {
-    smsSent: { type: Boolean, default: false },
-    emailSent: { type: Boolean, default: false },
-    reminderDate: Date
+    smsSent: { 
+      type: Boolean, 
+      default: false 
+    },
+    emailSent: { 
+      type: Boolean, 
+      default: false 
+    },
+    reminderDate: Date,
+    reminderType: {
+      type: String,
+      enum: ["24h", "1h", "Custom"]
+    },
+    sentAt: Date
   },
   
   notes: {
@@ -290,19 +408,37 @@ const appointmentSchema = new mongoose.Schema({
   attachments: [{
     name: String,
     url: String,
+    type: {
+      type: String,
+      enum: ["Prescription", "Report", "Scan", "Document", "Other"]
+    },
+    uploadedBy: {
+      type: mongoose.Schema.ObjectId,
+      ref: "User"
+    },
     uploadedAt: {
       type: Date,
       default: Date.now
-    }
+    },
+    size: Number,
+    mimeType: String
   }],
   
   followUp: {
-    required: { type: Boolean, default: false },
+    required: { 
+      type: Boolean, 
+      default: false 
+    },
     date: Date,
+    time: String,
     reason: String,
     originalAppointment: {
       type: mongoose.Schema.ObjectId,
       ref: "Appointment"
+    },
+    status: {
+      type: String,
+      enum: ["Pending", "Scheduled", "Completed", "Cancelled"]
     }
   },
   
@@ -311,7 +447,8 @@ const appointmentSchema = new mongoose.Schema({
       type: String,
       enum: [
         "Patient Request", "Doctor Unavailable", "Emergency", 
-        "Weather", "Technical Issues", "Other"
+        "Weather", "Technical Issues", "Schedule Conflict", 
+        "Financial Reasons", "Found Another Doctor", "Other"
       ]
     },
     notes: String,
@@ -319,7 +456,11 @@ const appointmentSchema = new mongoose.Schema({
       type: mongoose.Schema.ObjectId,
       ref: "User"
     },
-    cancelledAt: Date
+    cancelledAt: Date,
+    refundStatus: {
+      type: String,
+      enum: ["None", "Partial", "Full", "Processing"]
+    }
   },
   
   rating: {
@@ -329,15 +470,49 @@ const appointmentSchema = new mongoose.Schema({
       max: 5
     },
     feedback: String,
-    submittedAt: Date
+    submittedAt: Date,
+    doctorResponse: String,
+    responseDate: Date
+  },
+  
+  // Audit Trail
+  createdBy: {
+    type: mongoose.Schema.ObjectId,
+    ref: "User"
+  },
+  updatedBy: {
+    type: mongoose.Schema.ObjectId,
+    ref: "User"
+  },
+  
+  // Metadata
+  tags: [String],
+  source: {
+    type: String,
+    enum: ["Web", "Mobile App", "Reception", "Call Center", "Partner Portal"],
+    default: "Web"
+  },
+  
+  // Optimistic Concurrency Control
+  version: {
+    type: Number,
+    default: 1
   }
 }, {
   timestamps: true,
-  toJSON: { virtuals: true },
+  toJSON: { 
+    virtuals: true,
+    transform: function(doc, ret) {
+      ret.id = ret._id;
+      delete ret._id;
+      delete ret.__v;
+      return ret;
+    }
+  },
   toObject: { virtuals: true }
 });
 
-// Virtual for full name
+// Virtual fields
 appointmentSchema.virtual('patientInfo.fullName').get(function() {
   return `${this.patientInfo.firstName} ${this.patientInfo.lastName}`;
 });
@@ -346,85 +521,333 @@ appointmentSchema.virtual('doctorInfo.fullName').get(function() {
   return `Dr. ${this.doctorInfo.firstName} ${this.doctorInfo.lastName}`;
 });
 
-// Generate appointment number before saving
-appointmentSchema.pre("save", async function (next) {
-  if (this.isNew && !this.appointmentNumber) {
-    try {
-      const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const branchCode = this.clinicInfo.branchName?.substring(0, 3).toUpperCase() || "BRC";
-      
-      const count = await mongoose.model("Appointment").countDocuments({
-        "clinicInfo.branchId": this.clinicInfo.branchId,
-        createdAt: { 
-          $gte: new Date().setHours(0, 0, 0, 0),
-          $lte: new Date().setHours(23, 59, 59, 999)
-        }
-      });
-      
-      this.appointmentNumber = `APT-${branchCode}-${date}-${(count + 1).toString().padStart(4, '0')}`;
-    } catch (error) {
-      return next(error);
-    }
-  }
-  
-  // Track status changes
-  if (this.isModified('status') && this.statusHistory) {
-    this.statusHistory.push({
-      status: this.status,
-      changedBy: this.doctorId,
-      timestamp: new Date(),
-      notes: `Status changed to ${this.status}`
-    });
-  }
-  
-  next();
+appointmentSchema.virtual('appointmentDateTime').get(function() {
+  if (!this.appointmentDetails.date || !this.appointmentDetails.time) return null;
+  const dateStr = this.appointmentDetails.date.toISOString().split('T')[0];
+  return new Date(`${dateStr}T${this.appointmentDetails.time}`);
 });
 
-// Indexes for better performance
-appointmentSchema.index({ patientId: 1, "appointmentDetails.date": 1 });
-appointmentSchema.index({ doctorId: 1, "appointmentDetails.date": 1 });
-appointmentSchema.index({ "clinicInfo.branchId": 1, status: 1 });
-appointmentSchema.index({ "appointmentDetails.date": 1, "appointmentDetails.time": 1 });
-appointmentSchema.index({ appointmentNumber: 1 });
-appointmentSchema.index({ status: 1 });
-appointmentSchema.index({ "appointmentDetails.date": 1 });
+appointmentSchema.virtual('appointmentEndDateTime').get(function() {
+  if (!this.appointmentDateTime || !this.appointmentDetails.duration) return null;
+  return new Date(this.appointmentDateTime.getTime() + this.appointmentDetails.duration * 60000);
+});
 
-// Static method to get available slots
+appointmentSchema.virtual('isUpcoming').get(function() {
+  if (!this.appointmentDateTime) return false;
+  return this.appointmentDateTime > new Date() && 
+         ["Scheduled", "Confirmed", "Checked-In"].includes(this.status);
+});
+
+appointmentSchema.virtual('isPast').get(function() {
+  if (!this.appointmentDateTime) return false;
+  return this.appointmentDateTime <= new Date();
+});
+
+appointmentSchema.virtual('timeRemaining').get(function() {
+  if (!this.isUpcoming) return null;
+  const now = new Date();
+  const diff = this.appointmentDateTime - now;
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  return { hours, minutes };
+});
+
+// Pre-save middleware
+appointmentSchema.pre("save", async function (next) {
+  try {
+    // Generate appointment number
+    if (this.isNew && !this.appointmentNumber) {
+      await this.generateAppointmentNumber();
+    }
+    
+    // Calculate end time
+    if (this.isModified('appointmentDetails.time') || this.isModified('appointmentDetails.duration')) {
+      if (this.appointmentDetails.time && this.appointmentDetails.duration) {
+        const [hours, minutes] = this.appointmentDetails.time.split(':').map(Number);
+        const totalMinutes = hours * 60 + minutes + this.appointmentDetails.duration;
+        const endHours = Math.floor(totalMinutes / 60);
+        const endMinutes = totalMinutes % 60;
+        this.appointmentDetails.endTime = 
+          `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;
+      }
+    }
+    
+    // Calculate BMI if vital signs updated
+    if (this.isModified('medicalInfo.vitalSigns.weight') || 
+        this.isModified('medicalInfo.vitalSigns.height')) {
+      const { weight, height } = this.medicalInfo.vitalSigns;
+      if (weight && height) {
+        this.medicalInfo.vitalSigns.bmi = (weight / ((height/100) ** 2)).toFixed(1);
+      }
+    }
+    
+    // Calculate pending amount if financial info updated
+    if (this.isModified('financialInfo')) {
+      this.financialInfo.pendingAmount = this.getRemainingAmount();
+    }
+    
+    // Track changes for status history
+    if (this.isModified('status') && !this.isNew) {
+      const userAgent = this.$__.userAgent || 'Unknown';
+      const ipAddress = this.$__.ipAddress || 'Unknown';
+      
+      this.statusHistory.push({
+        status: this.status,
+        changedBy: this.$__.updatedBy || this.createdBy,
+        timestamp: new Date(),
+        notes: `Status changed to ${this.status}`,
+        ipAddress,
+        userAgent
+      });
+    }
+    
+    // Increment version for optimistic concurrency
+    if (this.isModified()) {
+      this.version += 1;
+    }
+    
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Instance methods
+appointmentSchema.methods.generateAppointmentNumber = async function() {
+  try {
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const branchCode = this.clinicInfo.branchName?.substring(0, 3).toUpperCase() || "BRC";
+    
+    const start = new Date();
+    start.setHours(0,0,0,0);
+    const end = new Date();
+    end.setHours(23,59,59,999);
+    
+    const count = await mongoose.model("Appointment").countDocuments({
+      "clinicInfo.branchId": this.clinicInfo.branchId,
+      createdAt: { $gte: start, $lte: end }
+    });
+    
+    this.appointmentNumber = `APT-${branchCode}-${date}-${(count + 1).toString().padStart(4, '0')}`;
+  } catch (error) {
+    throw error;
+  }
+};
+
+appointmentSchema.methods.getRemainingAmount = function() {
+  const totalFees = this.financialInfo.totalAmount || this.financialInfo.consultationFee;
+  const discounts = this.financialInfo.discounts?.reduce((sum, discount) => {
+    return discount.type === "Percentage" 
+      ? sum + (totalFees * discount.value / 100)
+      : sum + discount.value;
+  }, 0) || 0;
+  
+  const payableAmount = Math.max(0, totalFees - discounts);
+  return Math.max(0, payableAmount - (this.financialInfo.paidAmount || 0));
+};
+
+appointmentSchema.methods.addPayment = function(paymentData) {
+  if (!this.paymentHistory) {
+    this.paymentHistory = [];
+  }
+  
+  this.paymentHistory.push({
+    ...paymentData,
+    paidAt: paymentData.paidAt || new Date()
+  });
+  
+  this.financialInfo.paidAmount += paymentData.amount;
+  
+  if (this.financialInfo.paidAmount >= this.getRemainingAmount()) {
+    this.financialInfo.paymentStatus = "Paid";
+  } else if (this.financialInfo.paidAmount > 0) {
+    this.financialInfo.paymentStatus = "Partial";
+  }
+  
+  return this;
+};
+
+appointmentSchema.methods.reschedule = async function(newDate, newTime, changedBy, reason = "") {
+  const oldDate = this.appointmentDetails.date;
+  const oldTime = this.appointmentDetails.time;
+  
+  this.appointmentDetails.date = newDate;
+  this.appointmentDetails.time = newTime;
+  this.status = "Rescheduled";
+  
+  this.statusHistory.push({
+    status: "Rescheduled",
+    changedBy,
+    timestamp: new Date(),
+    notes: `Rescheduled from ${oldDate} ${oldTime} to ${newDate} ${newTime}. Reason: ${reason}`
+  });
+  
+  return this;
+};
+
+appointmentSchema.methods.cancel = function(reasonData, cancelledBy) {
+  this.status = "Cancelled";
+  this.cancellationReason = {
+    ...reasonData,
+    cancelledBy,
+    cancelledAt: new Date()
+  };
+  
+  this.statusHistory.push({
+    status: "Cancelled",
+    changedBy: cancelledBy,
+    timestamp: new Date(),
+    notes: `Appointment cancelled: ${reasonData.reason}`
+  });
+  
+  return this;
+};
+
+// Static methods
 appointmentSchema.statics.getAvailableSlots = async function(doctorId, date, duration = 30) {
   const doctor = await mongoose.model("User").findById(doctorId);
   if (!doctor || doctor.role !== "Doctor") {
     throw new Error("Doctor not found");
   }
 
+  const start = new Date(date);
+  start.setHours(0,0,0,0);
+  const end = new Date(date);
+  end.setHours(23,59,59,999);
+
   const appointments = await this.find({
     doctorId,
     "appointmentDetails.date": {
-      $gte: new Date(date).setHours(0, 0, 0, 0),
-      $lt: new Date(date).setHours(23, 59, 59, 999)
+      $gte: start,
+      $lte: end
     },
-    status: { $in: ["Scheduled", "Confirmed", "Checked-In"] }
-  });
+    status: { $in: ["Scheduled", "Confirmed", "Checked-In", "In-Progress"] }
+  }).select("appointmentDetails.time appointmentDetails.duration");
 
   return generateTimeSlots(doctor.workingHours.start, doctor.workingHours.end, duration, appointments);
 };
 
-// Instance method to calculate remaining amount
-appointmentSchema.methods.getRemainingAmount = function() {
-  const totalDiscount = this.financialInfo.discounts?.reduce((sum, discount) => {
-    return discount.type === "Percentage" 
-      ? sum + (this.financialInfo.consultationFee * discount.value / 100)
-      : sum + discount.value;
-  }, 0) || 0;
-  
-  const totalAmount = this.financialInfo.consultationFee - totalDiscount;
-  return Math.max(0, totalAmount - (this.financialInfo.paidAmount || 0));
+appointmentSchema.statics.getDoctorSchedule = async function(doctorId, startDate, endDate) {
+  return this.find({
+    doctorId,
+    "appointmentDetails.date": {
+      $gte: startDate,
+      $lte: endDate
+    },
+    status: { $in: ["Scheduled", "Confirmed", "Checked-In", "In-Progress"] }
+  }).sort({ "appointmentDetails.date": 1, "appointmentDetails.time": 1 });
 };
+
+appointmentSchema.statics.getWaitlist = async function(doctorId, department, date) {
+  return this.find({
+    doctorId,
+    "appointmentDetails.department": department,
+    "appointmentDetails.date": date,
+    status: "Waitlisted"
+  }).sort({ createdAt: 1 });
+};
+
+appointmentSchema.statics.findConflictingAppointments = async function(doctorId, date, time, duration, excludeId = null) {
+  const appointmentDate = new Date(date);
+  const appointmentStart = new Date(`${appointmentDate.toISOString().split('T')[0]}T${time}`);
+  const appointmentEnd = new Date(appointmentStart.getTime() + duration * 60000);
+  
+  const query = {
+    doctorId,
+    "appointmentDetails.date": appointmentDate,
+    status: { $in: ["Scheduled", "Confirmed", "Checked-In", "In-Progress"] },
+    $or: [
+      {
+        "appointmentDetails.time": {
+          $gte: time,
+          $lt: appointmentEnd.toTimeString().slice(0, 5)
+        }
+      },
+      {
+        $expr: {
+          $lt: [
+            { $add: [
+              { $toLong: { $toDate: "$appointmentDetails.date" } },
+              { $multiply: [
+                { $add: [
+                  { $multiply: [{ $toInt: { $substr: ["$appointmentDetails.time", 0, 2] } }, 60] },
+                  { $toInt: { $substr: ["$appointmentDetails.time", 3, 2] } }
+                ]}, 60000]
+              }
+            ]},
+            appointmentEnd.getTime()
+          ]
+        }
+      }
+    ]
+  };
+  
+  if (excludeId) {
+    query._id = { $ne: excludeId };
+  }
+  
+  return this.find(query);
+};
+
+// Indexes for better performance
+appointmentSchema.index({ 
+  patientId: 1, 
+  "appointmentDetails.date": 1 
+});
+
+appointmentSchema.index({ 
+  doctorId: 1, 
+  "appointmentDetails.date": 1,
+  "appointmentDetails.time": 1 
+});
+
+appointmentSchema.index({ 
+  "clinicInfo.branchId": 1, 
+  status: 1,
+  "appointmentDetails.date": 1 
+});
+
+appointmentSchema.index({ 
+  "appointmentDetails.date": 1, 
+  "appointmentDetails.time": 1 
+});
+
+appointmentSchema.index({ 
+  status: 1, 
+  "appointmentDetails.date": 1 
+});
+
+appointmentSchema.index({ 
+  "patientInfo.email": 1, 
+  "appointmentDetails.date": 1 
+});
+
+appointmentSchema.index({ 
+  "patientInfo.phone": 1, 
+  "appointmentDetails.date": 1 
+});
+
+appointmentSchema.index({ 
+  appointmentNumber: 1 
+}, { 
+  unique: true,
+  sparse: true 
+});
+
+appointmentSchema.index({ 
+  createdAt: -1 
+});
+
+appointmentSchema.index({ 
+  "medicalInfo.testsRecommended": 1 
+});
 
 // Helper function to generate time slots
 function generateTimeSlots(startTime, endTime, duration, existingAppointments) {
   const slots = [];
-  const start = new Date(`1970-01-01T${startTime}:00`);
-  const end = new Date(`1970-01-01T${endTime}:00`);
+  const baseDate = "1970-01-01T";
+  const start = new Date(`${baseDate}${startTime}:00`);
+  const end = new Date(`${baseDate}${endTime}:00`);
   
   let current = new Date(start);
   
@@ -432,10 +855,12 @@ function generateTimeSlots(startTime, endTime, duration, existingAppointments) {
     const timeString = current.toTimeString().slice(0, 5);
     const slotEnd = new Date(current.getTime() + duration * 60000);
     
-    // Check if slot conflicts with existing appointments
     const isAvailable = !existingAppointments.some(apt => {
-      const aptStart = new Date(`1970-01-01T${apt.appointmentDetails.time}:00`);
-      const aptEnd = new Date(aptStart.getTime() + (apt.appointmentDetails.duration || 30) * 60000);
+      if (!apt.appointmentDetails?.time || !apt.appointmentDetails?.duration) return false;
+      
+      const aptStart = new Date(`${baseDate}${apt.appointmentDetails.time}:00`);
+      const aptEnd = new Date(aptStart.getTime() + apt.appointmentDetails.duration * 60000);
+      
       return !(slotEnd <= aptStart || current >= aptEnd);
     });
     
@@ -443,7 +868,8 @@ function generateTimeSlots(startTime, endTime, duration, existingAppointments) {
       slots.push({
         time: timeString,
         end: slotEnd.toTimeString().slice(0, 5),
-        duration
+        duration,
+        available: true
       });
     }
     
